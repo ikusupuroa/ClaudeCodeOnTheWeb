@@ -307,6 +307,41 @@
       "title": "The full Canonical Academy SysAdmin track is now live",
       "processedDate": "2026-11-25",
       "article": "canonical-academy-sysadmin-track-live"
+    },
+    {
+      "url": "https://canonical.com/blog/canonical-partners-with-shecancode",
+      "status": "skipped",
+      "title": "Canonical partners with SheCanCode to build a more equitable future for women in tech",
+      "processedDate": "2026-12-03",
+      "note": "編輯指示：Issue #65 略過"
+    },
+    {
+      "url": "https://canonical.com/blog/quectel-and-canonical-accelerate-iot-development",
+      "status": "published",
+      "title": "Quectel and Canonical partner to accelerate IoT development",
+      "processedDate": "2026-12-03",
+      "article": "quectel-canonical-odm-partner-iot"
+    },
+    {
+      "url": "https://ubuntu.com/blog/ubuntu-on-nvidia-rtx-spark",
+      "status": "published",
+      "title": "Install Ubuntu on NVIDIA RTX Spark",
+      "processedDate": "2026-12-03",
+      "article": "ubuntu-concept-image-nvidia-rtx-spark"
+    },
+    {
+      "url": "https://ubuntu.com/blog/openstack-support-cloud-modernization",
+      "status": "published",
+      "title": "When the clock is ticking: how vendor-backed OpenStack support put a cloud modernization effort back on track",
+      "processedDate": "2026-12-03",
+      "article": "openstack-support-manufacturing-microclouds-case"
+    },
+    {
+      "url": "https://canonical.com/blog/snap-your-robots-ros-2-lyrical-apps-on-core26",
+      "status": "published",
+      "title": "Snap your robot’s ROS 2 Lyrical apps on core26",
+      "processedDate": "2026-12-03",
+      "article": "ros-2-lyrical-snap-core26"
     }
   ]
 }
