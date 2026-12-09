@@ -356,6 +356,13 @@
       "title": "Accelerating Ubuntu’s post-quantum cryptography transition",
       "processedDate": "2026-12-09",
       "article": "ubuntu-post-quantum-cryptography-transition"
+    },
+    {
+      "url": "https://ubuntu.com/blog/anbox-cloud-now-supports-multiple-displays",
+      "status": "skipped",
+      "title": "Anbox Cloud now supports multiple displays",
+      "processedDate": "2026-12-09",
+      "note": "編輯指示：Issue #71 第 2 篇略過"
     }
   ]
 }
