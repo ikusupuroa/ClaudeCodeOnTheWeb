@@ -52,7 +52,15 @@ lxc exec pqc-lab -- bash
 
 `/etc/os-release` 顯示 `PRETTY_NAME="Ubuntu 26.04.1 LTS"`，代號 Resolute Raccoon。後面的指令都在容器內以 root 執行。
 
-### 步驟 2：確認 OpenSSL 與 Nginx 版本，以及混合式群組
+### 步驟 2：安裝 Nginx，確認 OpenSSL 與 Nginx 版本，以及混合式群組
+
+先用 apt 安裝 Nginx：
+
+```bash
+apt install nginx
+```
+
+再確認版本與群組：
 
 ```bash
 openssl version
