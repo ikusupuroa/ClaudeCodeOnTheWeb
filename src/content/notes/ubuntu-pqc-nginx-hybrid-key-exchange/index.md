@@ -14,6 +14,12 @@ environment:
 references:
   - title: Accelerating Ubuntu’s post-quantum cryptography transition（Canonical Blog）
     url: https://canonical.com/blog/ubuntu-post-quantum-cryptography
+  - title: nginx 文件：ngx_http_ssl_module 的 ssl_conf_command
+    url: https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_conf_command
+  - title: OpenSSL 3.5 文件：SSL_CONF_cmd（-groups、後量子 TLS 群組）
+    url: https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/
+  - title: OpenSSL 3.5 文件：openssl-s_client
+    url: https://docs.openssl.org/3.5/man1/openssl-s_client/
 ---
 
 ## 探討議題
@@ -28,7 +34,7 @@ references:
 - Nginx 開兩個 TLS 1.3 服務：8443 同時接受混合式與傳統 X25519（相容模式），8444 只接受混合式。
 - 用 `openssl s_client` 分別指定傳統與混合式群組去連，對照協商結果。
 
-這次只在同一個容器裡用 `127.0.0.1` 連線，沒有測外部客戶端，也沒有在 24.04 上重做。
+這次只在同一個容器裡用 `127.0.0.1` 連線，沒有測外部客戶端。
 
 ## 實作筆記與畫面
 
@@ -42,6 +48,8 @@ lxc exec pqc-lab -- cat /etc/os-release
 lxc exec pqc-lab -- bash
 ```
 
+![在宿主機建立 pqc-lab 容器，os-release 顯示 Ubuntu 26.04.1 LTS，再進入容器](./images/00-os-release.png)
+
 `/etc/os-release` 顯示 `PRETTY_NAME="Ubuntu 26.04.1 LTS"`，代號 Resolute Raccoon。後面的指令都在容器內以 root 執行。
 
 ### 步驟 2：確認 OpenSSL 與 Nginx 版本，以及混合式群組
@@ -54,7 +62,7 @@ nginx -v
 
 ![OpenSSL 3.5.5、nginx 1.28.3，群組清單中標出 X25519MLKEM768](./images/01-versions.png)
 
-OpenSSL 是 3.5.5，Nginx 是 1.28.3。TLS 1.3 的群組清單裡，除了 `MLKEM512`、`MLKEM768`、`MLKEM1024`，還有 `SecP256r1MLKEM768`、`X25519MLKEM768` 和 `SecP384r1MLKEM1024` 三個混合式群組。`grep` 找的是 `X25519MLKEM768`，整份清單是一行，所以整行都會印出來，紅字標的是比對到的位置。
+OpenSSL 是 3.5.5，Nginx 是 1.28.3。TLS 1.3 的群組清單裡，除了 `MLKEM512`、`MLKEM768`、`MLKEM1024`，還有 `SecP256r1MLKEM768`、`X25519MLKEM768` 和 `SecP384r1MLKEM1024` 三個混合式群組。OpenSSL 3.5 的官方文件說明，3.5 起新增了這三個 ML-KEM 群組與三個混合式 ECDH 群組，混合式群組的 CPU 成本和對應的 ECDH 群組相近，但金鑰交換的訊息會大很多。`grep` 找的是 `X25519MLKEM768`，整份清單是一行，所以整行都會印出來，紅字標的是比對到的位置。
 
 ### 步驟 3：建立測試用憑證
 
@@ -74,7 +82,7 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 \
 
 ### 步驟 4：設定兩個 TLS 1.3 服務
 
-兩個 `server` 區塊都只監聽 `127.0.0.1`，只開 TLS 1.3，差別在 `ssl_conf_command Groups`：
+Nginx 的 `ssl_conf_command` 可以把 OpenSSL 的設定指令直接傳給 OpenSSL，支援 OpenSSL 1.0.2 以上，從 1.19.4 版開始提供。OpenSSL 的 `Groups` 設定用來指定支援的群組：對客戶端，這些群組會放進 supported groups 延伸送給伺服器；對伺服器，則用來決定要使用哪個群組。兩個 `server` 區塊都只監聽 `127.0.0.1`，只開 TLS 1.3，差別在 `ssl_conf_command Groups`：
 
 - **8443（相容模式）**：`X25519MLKEM768:X25519`，混合式與傳統 X25519 都接受。
 - **8444（只接受混合式）**：`X25519MLKEM768`。
