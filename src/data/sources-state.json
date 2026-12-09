@@ -342,6 +342,20 @@
       "title": "Snap your robot’s ROS 2 Lyrical apps on core26",
       "processedDate": "2026-12-03",
       "article": "ros-2-lyrical-snap-core26"
+    },
+    {
+      "url": "https://ubuntu.com/blog/ubuntu-for-robotics-demo-part-1-installing-and-running-a-robot-with-ros-snaps",
+      "status": "published",
+      "title": "Ubuntu for robotics demo part 1: installing and running a robot with ROS & snaps",
+      "processedDate": "2026-12-09",
+      "article": "ubuntu-robotics-demo-so101-ros-snaps-part-1"
+    },
+    {
+      "url": "https://canonical.com/blog/ubuntu-post-quantum-cryptography",
+      "status": "published",
+      "title": "Accelerating Ubuntu’s post-quantum cryptography transition",
+      "processedDate": "2026-12-09",
+      "article": "ubuntu-post-quantum-cryptography-transition"
     }
   ]
 }
