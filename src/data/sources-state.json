@@ -363,6 +363,13 @@
       "title": "Anbox Cloud now supports multiple displays",
       "processedDate": "2026-12-09",
       "note": "編輯指示：Issue #71 第 2 篇略過"
+    },
+    {
+      "url": "https://canonical.com/blog/canonical-launches-the-ubuntu-certified-security-scanner-program",
+      "status": "published",
+      "title": "Canonical launches the Ubuntu Certified Security Scanner Program",
+      "processedDate": "2026-12-10",
+      "article": "ubuntu-certified-security-scanner-program"
     }
   ]
 }
