@@ -1,15 +1,14 @@
 ---
-title: 用 Grype 掃 Ubuntu 的套件清單，挑出需要 Ubuntu Pro ESM 的修補（20.04 與 24.04 對照）
+title: 用 Grype 盤點 Ubuntu 24.04 的弱點，並確認有沒有需要 Ubuntu Pro ESM 的修補
 pubDate: 2026-12-10
-summary: 在 Ubuntu 20.04 與 24.04 各跑一次 Grype，只掃 dpkg 登記的套件，再用修補版本裡的 +esm 標記篩出 ESM 候選。20.04 的 6,538 筆比對紀錄裡有 193 筆是 ESM 候選，24.04 的 129 筆沒有任何 ESM 候選。
+summary: 在 Ubuntu 24.04.5 LTS 測試機用 Grype 只掃 dpkg 登記的 670 個套件，得到 129 筆比對紀錄，全部沒有修補版本，ESM 候選是 0 筆。再挑三筆紀錄，對照 Ubuntu 的 CVE 頁面。
 tags:
   - Security
   - Ubuntu Pro
   - Grype
   - CVE
 environment:
-  - Ubuntu 20.04.6 LTS 測試機（弱點掃描報告 report.html）
-  - Ubuntu 24.04.5 LTS 測試機（截圖與報告）
+  - Ubuntu 24.04.5 LTS 測試機
   - Grype 0.122.1（腳本固定下載的版本）
   - 腳本用到 curl、sha256sum、tar、dpkg-query、awk、python3
 references:
@@ -21,26 +20,24 @@ references:
     url: https://ubuntu.com/about/release-cycle
   - title: Grype 0.122.1 原始碼：fix channel 設定（ubuntu-esm）
     url: https://github.com/anchore/grype/blob/v0.122.1/cmd/grype/cli/options/fix_channels.go
-  - title: Ubuntu CVE 頁面：CVE-2025-48384（git）
-    url: https://ubuntu.com/security/CVE-2025-48384
-  - title: Ubuntu CVE 頁面：CVE-2025-32462（sudo）
-    url: https://ubuntu.com/security/CVE-2025-32462
-  - title: Ubuntu CVE 頁面：CVE-2025-41244（open-vm-tools）
-    url: https://ubuntu.com/security/CVE-2025-41244
-  - title: Canonical Livepatch：是否需要重開機
-    url: https://ubuntu.com/security/livepatch/docs/client/explanation/troubleshooting/do-i-need-to-reboot/
+  - title: Ubuntu CVE 頁面：CVE-2025-12781（python3.12）
+    url: https://ubuntu.com/security/CVE-2025-12781
+  - title: Ubuntu CVE 頁面：CVE-2026-42508（snapd、golang-go.crypto）
+    url: https://ubuntu.com/security/CVE-2026-42508
+  - title: Ubuntu CVE 頁面：CVE-2026-129839（rsyslog）
+    url: https://ubuntu.com/security/CVE-2026-129839
 ---
 
 ## 探討議題
 
-弱點掃描報告常常一打開就是幾千列，看不出哪些是真的要處理、哪些處理方式要付費。我自己的疑問是：**同樣是 Ubuntu 的舊版本，報告裡哪些修補要靠 Ubuntu Pro 的 ESM 才拿得到？**
+弱點掃描報告常常一打開就是上百筆，看不出哪些已經有修補、哪些還沒有，更看不出哪些修補要靠 Ubuntu Pro 的 ESM 才拿得到。我自己的疑問是：**用 Grype 掃一台 Ubuntu 24.04，報告能不能直接告訴我，哪幾筆是「有 ESM 修補版本可以裝」的？**
 
 背景有兩個：
 
-- Ubuntu 20.04 LTS 的標準支援在 2025 年 5 月結束，Ubuntu Pro 的 ESM 把安全維護延長到 2030 年 5 月；24.04 LTS 的標準支援到 2029 年 5 月（見[發布週期](https://ubuntu.com/about/release-cycle)）。所以同一份掃描流程，在兩個版本上的結果應該會不同。
+- Ubuntu 的 ESM（Expanded Security Maintenance，延伸安全維護）透過 Ubuntu Pro 提供。依官方文件，24.04（noble）的 Pro 用戶端會設定兩個來源：`esm-infra`（`noble-infra-security`、`noble-infra-updates`）和 `esm-apps`（`noble-apps-security`、`noble-apps-updates`）。24.04 的標準支援到 2029 年 5 月（見[發布週期](https://ubuntu.com/about/release-cycle)）。
 - Canonical 在 12 月推出 Ubuntu 認證掃描工具計畫，Anchore Grype 是首批通過的弱點掃描工具，評測範圍包含 ESM 提供的修補，本站導讀見〈[Canonical 推出 Ubuntu 資安掃描工具認證計畫](../../articles/ubuntu-certified-security-scanner-program/)〉。
 
-這篇筆記的做法是：用 Grype 掃 dpkg 登記的套件，把有 ESM 修補版本的紀錄獨立出來，產出一份可以排序的 HTML 報告，並在 20.04 與 24.04 各跑一次對照。
+這篇筆記的做法是：用 Grype 掃 dpkg 登記的套件，把修補版本帶有 ESM 標記的紀錄獨立出來，產出一份可以排序的 HTML 報告。
 
 ## 實作筆記與畫面
 
@@ -83,8 +80,6 @@ fi
 ```
 
 ![第 1 段在 24.04 測試機執行完成，匯出 670 個套件](./images/01-stage1-prepare.png)
-
-這輪是 24.04 測試機，共匯出 670 個套件。
 
 ```text
 1/3 準備完成（共 670 個套件），暫存目錄：/home/user/.grype-tmp.lnKSFA
@@ -174,41 +169,36 @@ fi
 
 第 2 段結束時會清掉這次下載的 Grype 和弱點資料庫，報告留在新建的 `grype-report-*` 目錄。打開 `report.html`，預設展開 ESM 候選清單，其他紀錄先收起來。報告標題會帶主機名稱，轉寄前要先看一下能不能公開。
 
-### 步驟 4：兩個版本的結果對照
+### 步驟 4：這份報告裡有什麼
 
-| 項目 | Ubuntu 20.04.6 LTS | Ubuntu 24.04.5 LTS |
-| --- | ---: | ---: |
-| 全部弱點比對紀錄 | 6,538 | 129 |
-| ESM 候選 | 193 | 0 |
-| 其他比對紀錄 | 6,345 | 129 |
+| 項目 | 數量 |
+| --- | ---: |
+| 掃描的套件 | 670 |
+| 全部弱點比對紀錄 | 129 |
+| ESM 候選 | 0 |
+| 已有修補版本的紀錄（fixed） | 0 |
+| 尚無修補版本的紀錄（not-fixed） | 129 |
 
-20.04 的 193 筆 ESM 候選，嚴重度是 High 13 筆、Medium 138 筆、Low 42 筆，分布在 33 個套件，最多的是 `vim`（34 筆）、`curl`（24 筆）、`openssl`（23 筆）、`libxml2` 與 `python3.8`（各 17 筆）。其他 6,345 筆裡，`linux-kvm` 一個套件就占了 6,022 筆。
+嚴重度是 Medium 111 筆、Low 14 筆、Negligible 4 筆，沒有 High 與 Critical。紀錄最多的套件是 `python3.12`（28 筆）、`snapd`（19 筆）、`rsyslog`（14 筆）、`libxml2`（9 筆）。
 
-24.04 的 129 筆，Grype 的狀態全部是 `not-fixed`，也就是目前沒有已發布的修補版本；報告裡的修補版本欄是空的，所以沒有 ESM 候選。嚴重度是 Medium 111 筆、Low 14 筆、Negligible 4 筆。
+報告列數不等於不同 CVE 的數量：同一個 CVE 可以出現在不同套件的紀錄裡，例如 CVE-2026-19411 同時出現在 `secureboot-db` 與 `shim-signed`，所以 129 筆紀錄對應 128 個不同的 CVE。
 
-報告列數不等於不同 CVE 的數量：同一個 CVE 可以出現在不同套件的紀錄裡，例如 24.04 的 CVE-2026-19411 同時出現在 `secureboot-db` 與 `shim-signed`，所以 129 筆紀錄對應 128 個不同的 CVE。
+### 步驟 5：挑三筆，核對 Ubuntu 的資料
 
-### 步驟 5：挑三筆，核對 Canonical 的資料
+報告裡每個 CVE 都連到 Ubuntu 的 CVE 頁面。我挑了三筆，看 24.04（noble）在 Ubuntu 那邊的狀態：
 
-20.04 的 ESM 候選裡，我挑了三筆，沿著報告裡的 CVE 連結去看 Ubuntu 的 CVE 頁面：
+| 套件 | 報告中的已安裝版本 | 報告中的修補版本 | Ubuntu 24.04 的狀態 | Canonical 資料 |
+| --- | --- | --- | --- | --- |
+| python3.12 | `3.12.3-1ubuntu0.18` | （空） | ignored（see notes） | [CVE-2025-12781](https://ubuntu.com/security/CVE-2025-12781) |
+| snapd | `2.78+ubuntu24.04` | （空） | needs-triage | [CVE-2026-42508](https://ubuntu.com/security/CVE-2026-42508) |
+| rsyslog | `8.2312.0-3ubuntu9.7` | （空） | needs-triage | [CVE-2026-129839](https://ubuntu.com/security/CVE-2026-129839) |
 
-| 套件 | 報告中的已安裝版本 | 報告中的 ESM 修補版本 | Canonical 資料 |
-| --- | --- | --- | --- |
-| git | `1:2.25.1-1ubuntu3.14` | `1:2.25.1-1ubuntu3.14+esm1` | [CVE-2025-48384](https://ubuntu.com/security/CVE-2025-48384) |
-| open-vm-tools | `2:11.3.0-2ubuntu0~ubuntu20.04.8` | `2:11.3.0-2ubuntu0~ubuntu20.04.8+esm1` | [CVE-2025-41244](https://ubuntu.com/security/CVE-2025-41244) |
-| sudo | `1.8.31-1ubuntu1.5` | `1.8.31-1ubuntu1.5+esm1` | [CVE-2025-32462](https://ubuntu.com/security/CVE-2025-32462) |
+三筆在 Ubuntu 的資料裡都沒有已發布的修補版本，和報告的修補版本欄是空的互相對得上。
 
-三筆在 Canonical 的資料裡，20.04（focal）的修補版本都和報告一致，更新來源是 `esm-infra`，也就是要有 Ubuntu Pro 才拿得到。對照之下，sudo 在 24.04（noble）的修補版本 `1.9.15p5-3ubuntu5.24.04.1` 走的是一般的 `security` 來源。
-
-報告只告訴我「有一個修補版本」，主機現有的更新來源選不選得到那個版本，要另外看：
-
-```bash
-apt-cache policy git
-```
+要看「24.04 的 ESM 候選長什麼樣子」，同一個 CVE-2026-42508 在 Ubuntu 的資料裡還有另一個套件 `golang-go.crypto`：24.04 的修補版本是 `1:0.19.0-1ubuntu0.1~esm2`，來源是 `esm-apps`。版本字串尾端的 `~esm2` 正是腳本篩選用的標記。這台測試機沒有安裝 `golang-go.crypto`，所以它不在報告裡，這裡只是用來說明標記的樣子。
 
 ### 我的觀察
 
-- **報告的一個數字不夠，要拆成「ESM 候選」和「其他」。** 20.04 一整份報告 6,538 筆，屬於 ESM 的是 193 筆，每一筆都有 ESM 修補版本可以對照。
 - **ESM 候選是用修補版本的字串判斷的。** 腳本找的是 `+esm` 或 `~esm` 加數字，沒有這個標記就不會被分進 ESM 候選，所以它是一個篩選的方法，不是 Canonical 的正式分類。
-- **報告上方那段 `linux-kvm` 的說明是腳本裡寫死的文字**，不是從這次掃描結果得出來的。要知道這台機器的核心弱點集中在哪，要看報告實際列出的套件；Livepatch 能不能修、要不要重開機，則要拿正在跑的核心對 Canonical 的公告（見[Livepatch 說明](https://ubuntu.com/security/livepatch/docs/client/explanation/troubleshooting/do-i-need-to-reboot/)）。
-- **24.04 沒有 ESM 候選，不代表沒有弱點。** 它還在標準支援期內，已發布的修補走一般更新；剩下的 129 筆是尚未有修補版本的紀錄。
+- **這台 24.04 的 ESM 候選是 0 筆，原因是 129 筆都還沒有修補版本。** 24.04 本身是有 ESM 來源的（`esm-infra` 與 `esm-apps`），只是這份報告裡沒有任何一筆帶著修補版本。
+- **報告上方的藍色說明是腳本寫死的文字。** 那段說明提到 `linux-kvm`，但這台機器的 129 筆紀錄裡沒有任何 `linux-kvm`，所以那段文字和這次的結果沒有關係。
