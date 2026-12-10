@@ -30,7 +30,7 @@ references:
 
 ## 探討議題
 
-弱點掃描報告常常一打開就是上百筆，看不出哪些已經有修補、哪些還沒有，更看不出哪些修補要靠 Ubuntu Pro 的 ESM 才拿得到。我自己的疑問是：**用 Grype 掃一台 Ubuntu 24.04，報告能不能直接告訴我，哪幾筆是「有 ESM 修補版本可以裝」的？**
+弱點掃描報告常常一打開就是上百筆，看不出哪些已經有修補、哪些還沒有，更看不出哪些修補要靠 Ubuntu Pro 的 ESM 才拿得到。我的疑問是：**用 Grype 掃一台 Ubuntu 24.04，報告能不能直接告訴我，哪幾筆是「有 ESM 修補版本可以裝」的？**
 
 背景有兩個：
 
@@ -53,7 +53,7 @@ references:
 - **第 2 段**：把清單交給 Grype，輸出成五欄的 TSV（套件、已安裝版本、CVE、嚴重度、修補版本），檢查每一行都有五欄，再用修補版本裡的 `+esm` 或 `~esm` 加數字篩出 ESM 候選。全部成功才建立 `.scan-ok` 標記。
 - **第 3 段**：確認有 `.scan-ok` 之後，產出 `report.html`，上半部是 ESM 候選，下半部是其他紀錄，兩區都能點表頭排序。
 
-幾個設定值得記下來：`GRYPE_FIX_CHANNEL_UBUNTU_ESM_APPLY=always` 讓 Grype 一律參考 Ubuntu ESM 的修補資料（Grype 的 `ubuntu-esm` 設定可以選 `never`、`always`、`auto`，`auto` 會依 SBOM 資料判斷是否套用）；`GOMAXPROCS=1` 限制 Go 只用一個 CPU；`GOMEMLIMIT=896MiB` 是 Go 的記憶體回收目標，不是硬上限；`nice -n 10` 降低優先權。掃描要多久，要看主機和弱點資料庫的下載速度。
+腳本用到幾個設定：`GRYPE_FIX_CHANNEL_UBUNTU_ESM_APPLY=always` 讓 Grype 一律參考 Ubuntu ESM 的修補資料（Grype 的 `ubuntu-esm` 設定可以選 `never`、`always`、`auto`，`auto` 會依 SBOM 資料判斷是否套用）；`GOMAXPROCS=1` 限制 Go 只用一個 CPU；`GOMEMLIMIT=896MiB` 是 Go 的記憶體回收目標，不是硬上限；`nice -n 10` 降低優先權。掃描要多久，要看主機和弱點資料庫的下載速度。
 
 ### 步驟 1：下載 Grype 並匯出套件清單
 
@@ -200,5 +200,5 @@ fi
 
 ### 我的觀察
 
-- **ESM 候選是用修補版本的字串判斷的。** 腳本找的是 `+esm` 或 `~esm` 加數字，沒有這個標記就不會被分進 ESM 候選，所以它是一個篩選的方法，不是 Canonical 的正式分類。
+- **ESM 候選是用修補版本的字串判斷的。** 腳本找的是 `+esm` 或 `~esm` 加數字，沒有這個標記就不會被分進 ESM 候選，所以這是篩選方法，不是 Canonical 的正式分類。
 - **這台 24.04 的 ESM 候選是 0 筆，原因是 129 筆都還沒有修補版本。** 24.04 本身是有 ESM 來源的（`esm-infra` 與 `esm-apps`），只是這份報告裡沒有任何一筆帶著修補版本。
