@@ -147,7 +147,6 @@ html = f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><titl
 <style>body{{font:15px/1.6 system-ui,sans-serif;max-width:96rem;margin:2rem auto;padding:0 1rem;color:#20262c}}.note{{background:#f0f6fc;border-left:4px solid #005172;padding:.8rem 1.2rem;margin:1rem 0;border-radius:4px}}details{{margin:1.5rem 0;border:1px solid #d0d7de;border-radius:6px;background:#fff}}summary{{font-size:1.15rem;font-weight:700;padding:.8rem 1rem;background:#f6f8fa;cursor:pointer;user-select:none}}table{{width:100%;border-collapse:collapse;font-size:.9rem}}th{{background:#1e3242;color:#fff;text-align:left;cursor:pointer;user-select:none}}th:hover{{background:#2c485e}}th,td{{padding:.5rem;border-bottom:1px solid #ddd}}tr:nth-child(even){{background:#f4f6f8}}a{{color:#005172}}</style></head><body>
 <h1>{escape(host)} 弱點盤點報告，OS 版本：{escape(os_ver)}</h1>
 <p><strong>弱點比對總計：</strong>共 {len(lines)} 筆，其中 <strong>{len(esm_rows)}</strong> 筆標示為 <strong>ESM 候選</strong>（可透過 Ubuntu Pro 修補），其餘為 {len(other_rows)} 筆。</p>
-<div class="note"><strong>針對核心套件 (linux-kvm) 之評估說明：</strong>報告中多數非 ESM 弱點集中於虛擬化核心 <code>linux-kvm</code>，係因舊版核心累積大量上游歷史 CVE 所致。部分核心弱點在特定雲端環境下實際影響風險極低；若無法立即升級至較新 LTS 版本，建議透過 Ubuntu Pro 內建的 <strong>Kernel Livepatch（核心熱修補）</strong>與標準核心更新機制，在不重開機的情況下優先修補關鍵高危漏洞。</div>
 <details open><summary>上半部：Ubuntu Pro ESM 候選修補清單（共 {len(esm_rows)} 筆，點擊標題可展開/收縮，點擊表頭可排序）</summary>
 <table><thead><tr><th onclick="sortTbl(this,0)">套件 ⇅</th><th onclick="sortTbl(this,1)">已安裝版本 ⇅</th><th onclick="sortTbl(this,2)">弱點 (CVE) ⇅</th><th onclick="sortTbl(this,3)">嚴重度 ⇅</th><th onclick="sortTbl(this,4)">ESM 修補版本 ⇅</th><th onclick="sortTbl(this,5)">ESM 候選 ⇅</th></tr></thead><tbody>{make_trs(esm_rows)}</tbody></table></details>
 <details><summary>下半部：其他一般與核心弱點清單（共 {len(other_rows)} 筆，預設收縮，點擊展開）</summary>
@@ -168,6 +167,8 @@ fi
 ```
 
 第 2 段結束時會清掉這次下載的 Grype 和弱點資料庫，報告留在新建的 `grype-report-*` 目錄。打開 `report.html`，預設展開 ESM 候選清單，其他紀錄先收起來。報告標題會帶主機名稱，轉寄前要先看一下能不能公開。
+
+原版腳本在報告上方還會印一段固定的 `linux-kvm` 核心說明，但這台機器的 129 筆紀錄裡沒有任何 `linux-kvm`，那段文字和這次的結果無關，所以上面的第 3 段已經把它刪掉了；截圖 3 是刪掉之前跑的，畫面裡的腳本還看得到那一段。
 
 ### 步驟 4：這份報告裡有什麼
 
@@ -201,4 +202,3 @@ fi
 
 - **ESM 候選是用修補版本的字串判斷的。** 腳本找的是 `+esm` 或 `~esm` 加數字，沒有這個標記就不會被分進 ESM 候選，所以它是一個篩選的方法，不是 Canonical 的正式分類。
 - **這台 24.04 的 ESM 候選是 0 筆，原因是 129 筆都還沒有修補版本。** 24.04 本身是有 ESM 來源的（`esm-infra` 與 `esm-apps`），只是這份報告裡沒有任何一筆帶著修補版本。
-- **報告上方的藍色說明是腳本寫死的文字。** 那段說明提到 `linux-kvm`，但這台機器的 129 筆紀錄裡沒有任何 `linux-kvm`，所以那段文字和這次的結果沒有關係。
