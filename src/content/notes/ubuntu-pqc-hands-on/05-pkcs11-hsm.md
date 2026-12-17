@@ -17,7 +17,7 @@ references:
   - title: Accelerating Ubuntu’s post-quantum cryptography transition（Canonical Blog）
     url: https://canonical.com/blog/ubuntu-post-quantum-cryptography
   - title: p11-kit 設定說明
-    url: https://p11-glue.freedesktop.org/doc/p11-kit/config.html
+    url: https://p11-glue.github.io/p11-glue/doc/p11-kit/config.html
 ---
 
 ## 前情提要
