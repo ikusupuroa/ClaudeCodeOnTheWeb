@@ -1,0 +1,39 @@
+# ==============================================================================
+# 02-filesystem.yaml — Rook CephFilesystem (myfs) 宣告檔
+# 來源核對：Rook 官方最新文件 (Storage-Configuration/Shared-Filesystem-CephFS)
+# 說明：
+#   - 建立名為 myfs 的 CephFS 共享檔案系統
+#   - metadataPool 與 dataPools 皆採用 3 副本 (replicated.size: 3)，故障域為 host
+#   - MDS 配置 1 個 Active + 1 個 Active Standby 熱備援 (activeStandby: true)
+#   - 啟用 preserveFilesystemOnDelete 防止誤刪 CR 導致資料遺失
+# ==============================================================================
+apiVersion: ceph.rook.io/v1
+kind: CephFilesystem
+metadata:
+  name: myfs
+  namespace: rook-ceph
+spec:
+  metadataPool:
+    failureDomain: host
+    replicated:
+      size: 3
+  dataPools:
+    - name: replicated
+      failureDomain: host
+      replicated:
+        size: 3
+  preserveFilesystemOnDelete: true
+  metadataServer:
+    activeCount: 1
+    activeStandby: true
+---
+apiVersion: ceph.rook.io/v1
+kind: CephFilesystemSubVolumeGroup
+metadata:
+  name: myfs-csi
+  namespace: rook-ceph
+spec:
+  name: csi
+  filesystemName: myfs
+  pinning:
+    distributed: 1

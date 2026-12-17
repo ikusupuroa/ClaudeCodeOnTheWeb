@@ -1,0 +1,18 @@
+# ==============================================================================
+# 04-volumesnapshotclass-cephfs.yaml — CephFS VolumeSnapshotClass
+# 來源核對：Rook 官方最新文件 (Storage-Configuration/Ceph-CSI/ceph-csi-snapshot)
+# 說明：
+#   - 定義名為 csi-cephfsplugin-snapclass 的快照類別
+#   - deletionPolicy: Delete 表示刪除 VolumeSnapshot 時一併清理底層 CephFS 快照
+#   - 前置條件：叢集須已安裝 Kubernetes Snapshot CRD 與 snapshot-controller
+# ==============================================================================
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshotClass
+metadata:
+  name: csi-cephfsplugin-snapclass
+driver: rook-ceph.cephfs.csi.ceph.com
+deletionPolicy: Delete
+parameters:
+  clusterID: rook-ceph
+  csi.storage.k8s.io/snapshotter-secret-name: rook-csi-cephfs-provisioner
+  csi.storage.k8s.io/snapshotter-secret-namespace: rook-ceph

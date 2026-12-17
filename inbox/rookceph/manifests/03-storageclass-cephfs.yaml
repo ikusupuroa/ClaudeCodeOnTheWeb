@@ -1,0 +1,31 @@
+# ==============================================================================
+# 03-storageclass-cephfs.yaml — CephFS CSI StorageClass (rook-cephfs)
+# 來源核對：Rook 官方最新文件 (Storage-Configuration/Shared-Filesystem-CephFS)
+# 說明：
+#   - provisioner 對應 rook-ceph namespace 下的 CephFS CSI 驅動程式
+#   - pool 固定對應 CephFilesystem myfs 自動建立之 myfs-replicated 資料池
+#   - 引用 Rook Operator 自動產生的 Provisioner 與 Node Secret
+# ==============================================================================
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: rook-cephfs
+provisioner: rook-ceph.cephfs.csi.ceph.com
+parameters:
+  # clusterID 必須與 Rook CephCluster 所在的 namespace 一致
+  clusterID: rook-ceph
+  # 對應 02-filesystem.yaml 建立的 CephFS 名稱
+  fsName: myfs
+  # 對應 myfs 的資料池名稱 (<fsName>-<dataPool.name>)
+  pool: myfs-replicated
+  # Rook Operator 自動建立於 rook-ceph namespace 的 CSI 憑證 Secrets
+  csi.storage.k8s.io/provisioner-secret-name: rook-csi-cephfs-provisioner
+  csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
+  csi.storage.k8s.io/controller-expand-secret-name: rook-csi-cephfs-provisioner
+  csi.storage.k8s.io/controller-expand-secret-namespace: rook-ceph
+  csi.storage.k8s.io/controller-publish-secret-name: rook-csi-cephfs-provisioner
+  csi.storage.k8s.io/controller-publish-secret-namespace: rook-ceph
+  csi.storage.k8s.io/node-stage-secret-name: rook-csi-cephfs-node
+  csi.storage.k8s.io/node-stage-secret-namespace: rook-ceph
+reclaimPolicy: Delete
+allowVolumeExpansion: true

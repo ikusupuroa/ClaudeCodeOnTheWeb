@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="100%" height="auto" role="img" aria-labelledby="stage6-uc3-title stage6-uc3-desc">
+  <title id="stage6-uc3-title">階段 6 驗收 3 流程圖：有狀態 PostgreSQL — Commvault 11.44 Pre/Post Hook</title>
+  <desc id="stage6-uc3-desc">呈現驗收情境 3 完整 8 步驟流程：部署 PostgreSQL StatefulSet + PVC 並寫入測試資料表、於 Backup Gateway (K8s Access Node) 設定 kscripts pre/postscript（回傳碼須為 0）、觸發備份時執行 prescript（CHECKPOINT 與 pg_backup_start）、拍攝 Ceph CSI VolumeSnapshot、執行 postscript（pg_backup_stop）、由 Worker Pod 外送至 MediaAgent、保留原 postgres-poc Namespace 不覆蓋並透過 Out-of-Place Restore 還原 StatefulSet + PGDATA PVC 至還原專用 Namespace poc-restore-ns，最後驗證無 crash recovery 異常且測試資料完整。</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+</defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1200" height="740" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="740" fill="url(#dot-grid)"/>
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="82" x2="1168" y2="82" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Zones (drawn before arrows and nodes) -->
+  <rect x="32" y="96" width="1136" height="272" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="44" y="101" width="420" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="254" y="112" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.04em">PHASE 1 · PG 部署、KSCRIPTS HOOK 與 CSI 快照（STEPS 01 → 04）</text>
+
+  <rect x="32" y="408" width="1136" height="268" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="44" y="413" width="464" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="276" y="424" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0E8420" text-anchor="middle" letter-spacing="0.04em">PHASE 2 · 解鎖、外送與 OUT-OF-PLACE 還原至 poc-restore-ns（STEPS 05 → 08）</text>
+
+  <rect x="32" y="688" width="1136" height="38" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Connectors (drawn BEFORE nodes) -->
+  <path d="M 300,242 H 332" fill="none" stroke="#77216F" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-aub)"/>
+  <path d="M 584,242 H 616" fill="none" stroke="#E95420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+  <path d="M 868,242 H 900" fill="none" stroke="#007B9E" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+  <path d="M 1026,356 V 380 Q 1026,388 1018,388 H 182 Q 174,388 174,396 V 438" fill="none" stroke="#77216F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aub)"/>
+  <path d="M 300,552 H 332" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-info)"/>
+  <path d="M 584,552 H 616" fill="none" stroke="#007B9E" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+  <path d="M 868,552 H 900" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+
+  <!-- Connector Label Mask -->
+  <rect x="444" y="379" width="312" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="0.9"/>
+  <text x="600" y="391.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle">CSI 快照完成 → 立即執行 .postscript 解除 PG 備份模式</text>
+
+  <!-- Header -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH STAGE 6  ·  ACCEPTANCE UC-3 FLOW  ·  POSTGRESQL PRE/POST HOOK</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">驗收 3 流程圖：有狀態 PostgreSQL（Commvault 11.44 Pre/Post Hook）</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="start">透過 kscripts 確保資料庫一致性，Out-of-Place 還原至 poc-restore-ns（不覆蓋原環境）並驗證零 crash recovery 異常</text>
+  <rect x="1020" y="20" width="148" height="20" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1"/>
+  <text x="1094" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#C74415" text-anchor="middle">UC-3 · POSTGRESQL</text>
+
+  <!-- STEP 01 -->
+  <rect x="48" y="126" width="252" height="230" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 52,127.5 H 296" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="89" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 01</text>
+  <rect x="200" y="136" width="88" height="18" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="244" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#0066CC" text-anchor="middle">+ 部署資料庫</text>
+  <text x="60" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="start">部署 PostgreSQL + PVC</text>
+  <text x="60" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="400" fill="#666666" text-anchor="start">StatefulSet + PGDATA PVC</text>
+  <line x1="60" y1="204" x2="288" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="60" y="214" width="228" height="38" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="68" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="start">+ StatefulSet &amp; PGDATA PVC</text>
+  <text x="68" y="244" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">mountPath: /var/lib/postgresql</text>
+  <rect x="60" y="260" width="228" height="38" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="68" y="276" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="700" fill="#111111" text-anchor="start">+ 建立測試表並寫入資料</text>
+  <text x="68" y="290" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.3" font-weight="400" fill="#666666" text-anchor="start">CREATE TABLE &amp; INSERT rows</text>
+  <rect x="60" y="306" width="228" height="36" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="68" y="328" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#0E8420" text-anchor="start">✓ 記錄備份前 Row Count 與雜湊</text>
+
+  <!-- STEP 02 -->
+  <rect x="332" y="126" width="252" height="230" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 336,127.5 H 580" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="344" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="373" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 02</text>
+  <rect x="484" y="136" width="88" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="528" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#77216F" text-anchor="middle">⚙ 設定 kscripts</text>
+  <text x="344" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start">Gateway (Access Node) 設 Hook</text>
+  <text x="344" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">/opt/commvault/Base/kscripts/</text>
+  <line x1="344" y1="204" x2="572" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="344" y="214" width="228" height="38" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="352" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#77216F" text-anchor="start">&lt;cluster&gt;/&lt;ns&gt;.&lt;app&gt;.prescript</text>
+  <text x="352" y="244" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.3" font-weight="400" fill="#333333" text-anchor="start">執行刷盤與 pg_backup_start</text>
+  <rect x="344" y="260" width="228" height="38" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="352" y="276" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#77216F" text-anchor="start">&lt;cluster&gt;/&lt;ns&gt;.&lt;app&gt;.postscript</text>
+  <text x="352" y="290" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.3" font-weight="400" fill="#333333" text-anchor="start">執行 pg_backup_stop 釋放</text>
+  <rect x="344" y="306" width="228" height="36" rx="4" fill="#FFF8E1" stroke="#EFB700" stroke-width="1"/>
+  <text x="352" y="328" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#8F6B00" text-anchor="start">! chmod +x 且回傳碼須為 exit 0</text>
+
+  <!-- STEP 03 (FOCAL ORANGE) -->
+  <rect x="616" y="126" width="252" height="230" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 620,127.5 H 864" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="628" y="136" width="58" height="18" rx="3" fill="#E95420"/>
+  <text x="657" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 03</text>
+  <rect x="768" y="136" width="88" height="18" rx="3" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="812" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#C74415" text-anchor="middle">⏸ PRE-HOOK</text>
+  <text x="628" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="start">執行 .prescript 刷盤凍結</text>
+  <text x="628" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.6" font-weight="400" fill="#666666" text-anchor="start">Backup Gateway 注入 Pod 執行</text>
+  <line x1="628" y1="204" x2="856" y2="204" stroke="#E95420" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="628" y="214" width="228" height="40" rx="4" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="636" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C74415" text-anchor="start">CHECKPOINT;</text>
+  <text x="636" y="245" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.3" font-weight="400" fill="#333333" text-anchor="start">強制將 Dirty Pages 刷寫至 PV</text>
+  <rect x="628" y="262" width="228" height="38" rx="4" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="636" y="278" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#111111" text-anchor="start">SELECT pg_backup_start(...);</text>
+  <text x="636" y="292" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">建立一致性備份標籤點</text>
+  <rect x="628" y="308" width="228" height="34" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="636" y="329" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#0E8420" text-anchor="start">✓ exit 0 (非 0 立即中止)</text>
+
+  <!-- STEP 04 -->
+  <rect x="900" y="126" width="252" height="230" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.4"/>
+  <path d="M 904,127.5 H 1148" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <rect x="912" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="941" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 04</text>
+  <rect x="1052" y="136" width="88" height="18" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="1096" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#007B9E" text-anchor="middle">◈ CSI 快照</text>
+  <text x="912" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="start">觸發 Ceph CSI VolumeSnapshot</text>
+  <text x="912" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="400" fill="#666666" text-anchor="start">csi-cephfsplugin-snapclass</text>
+  <line x1="912" y1="204" x2="1140" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="912" y="214" width="228" height="38" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="920" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#007B9E" text-anchor="start">+ VolumeSnapshot (PGDATA)</text>
+  <text x="920" y="244" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">瞬間凍結一致性落盤時間點</text>
+  <rect x="912" y="260" width="228" height="38" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="920" y="276" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="700" fill="#111111" text-anchor="start">同步備份 StatefulSet YAML</text>
+  <text x="920" y="290" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">含 Service / Secret / ConfigMap</text>
+  <rect x="912" y="306" width="228" height="36" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="920" y="328" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="start">✓ readyToUse: true</text>
+
+  <!-- STEP 05 -->
+  <rect x="48" y="438" width="252" height="224" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 52,439.5 H 296" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="448" width="58" height="18" rx="3" fill="#77216F"/>
+  <text x="89" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 05</text>
+  <rect x="200" y="448" width="88" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="244" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#77216F" text-anchor="middle">▶ POST-HOOK</text>
+  <text x="60" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="start">執行 .postscript 釋放鎖定</text>
+  <text x="60" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="400" fill="#666666" text-anchor="start">快照建立後立即執行解除</text>
+  <line x1="60" y1="516" x2="288" y2="516" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="60" y="526" width="228" height="40" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="68" y="542" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#77216F" text-anchor="start">SELECT pg_backup_stop();</text>
+  <text x="68" y="557" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">結束線上備份模式並紀錄 WAL</text>
+  <rect x="60" y="574" width="228" height="36" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="68" y="596" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="600" fill="#333333" text-anchor="start">• PG Pod 恢復正常交易寫入</text>
+  <rect x="60" y="618" width="228" height="32" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="68" y="638" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="start">✓ Post-Hook exit 0</text>
+
+  <!-- STEP 06 -->
+  <rect x="332" y="438" width="252" height="224" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 336,439.5 H 580" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="344" y="448" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="373" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 06</text>
+  <rect x="484" y="448" width="88" height="18" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="528" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#0066CC" text-anchor="middle">▲ 外送儲存</text>
+  <text x="344" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="start">Worker Pod 外送至 MediaAgent</text>
+  <text x="344" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="400" fill="#666666" text-anchor="start">讀取唯讀快照副本外送</text>
+  <line x1="344" y1="516" x2="572" y2="516" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="344" y="526" width="228" height="40" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="352" y="542" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="700" fill="#0066CC" text-anchor="start">+ 暫時 Worker Pod 掛載 Clone</text>
+  <text x="352" y="557" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">讀取一致性 PGDATA 檔案系統</text>
+  <rect x="344" y="574" width="228" height="36" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="352" y="596" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="600" fill="#333333" text-anchor="start">• 去重寫入 MediaAgent Disk Lib</text>
+  <rect x="344" y="618" width="228" height="32" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="352" y="638" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#0E8420" text-anchor="start">✓ 自動刪除 Worker/Clone/Snap</text>
+
+  <!-- STEP 07 (OUT-OF-PLACE RESTORE TO poc-restore-ns) -->
+  <rect x="616" y="438" width="252" height="224" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.6"/>
+  <path d="M 620,439.5 H 864" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <rect x="628" y="448" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="657" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 07</text>
+  <rect x="760" y="448" width="96" height="18" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="808" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#007B9E" text-anchor="middle">↺ 異地還原</text>
+  <text x="628" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.2" font-weight="700" fill="#111111" text-anchor="start">Out-of-Place 至 poc-restore-ns</text>
+  <text x="628" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">不覆蓋原 postgres-poc Namespace</text>
+  <line x1="628" y1="516" x2="856" y2="516" stroke="#007B9E" stroke-opacity="0.3" stroke-width="1"/>
+  <rect x="628" y="526" width="228" height="44" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2"/>
+  <text x="636" y="544" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#007B9E" text-anchor="start">✓ 原 postgres-poc 維持運行不覆蓋</text>
+  <text x="636" y="560" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">確保生產／開發資料庫零影響</text>
+  <rect x="628" y="578" width="228" height="32" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="636" y="598" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#333333" text-anchor="start">+ 還原 StatefulSet + PGDATA PVC</text>
+  <rect x="628" y="618" width="228" height="32" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="636" y="638" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#0E8420" text-anchor="start">✓ 寫回還原專用 NS poc-restore-ns</text>
+
+  <!-- STEP 08 (RESTORE & VERIFY) -->
+  <rect x="900" y="438" width="252" height="224" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.6"/>
+  <path d="M 904,439.5 H 1148" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="912" y="448" width="58" height="18" rx="3" fill="#0E8420"/>
+  <text x="941" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 08</text>
+  <rect x="1052" y="448" width="88" height="18" rx="3" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="1096" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#0E8420" text-anchor="middle">✓ 還原驗證</text>
+  <text x="912" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start">驗證 poc-restore-ns PG 一致性</text>
+  <text x="912" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">poc-restore-ns · DB Consistency Check</text>
+  <line x1="912" y1="516" x2="1140" y2="516" stroke="#38B44A" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="912" y="526" width="228" height="38" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.2"/>
+  <text x="920" y="542" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#0E8420" text-anchor="start">+ poc-restore-ns pg-demo-0 Running</text>
+  <text x="920" y="556" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">原 postgres-poc 確認完全未受影響</text>
+  <rect x="912" y="572" width="228" height="38" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.2"/>
+  <text x="920" y="588" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#111111" text-anchor="start">✓ PG Log 無 crash recovery 異常</text>
+  <text x="920" y="602" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">無 dirty page / WAL 毀損錯誤</text>
+  <rect x="912" y="618" width="228" height="32" rx="4" fill="#FFFFFF" stroke="#0E8420" stroke-width="1.2"/>
+  <text x="1026" y="638" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle">✓ 驗收 3 通過：測試資料表 100% 完整</text>
+
+  <!-- Legend -->
+  <text x="48" y="711" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start">圖例 LEGEND</text>
+  <rect x="144" y="700" width="16" height="14" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.4"/>
+  <text x="166" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">PG 部署與 Worker 外送</text>
+  <rect x="326" y="700" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="348" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">kscripts Hook 設定與釋放</text>
+  <rect x="524" y="700" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="546" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">焦點：Pre-Hook 刷盤</text>
+  <rect x="692" y="700" width="16" height="14" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.4"/>
+  <text x="714" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#007B9E" text-anchor="start">↺ Out-of-Place 至 poc-restore-ns</text>
+  <rect x="940" y="700" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="962" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#0E8420" text-anchor="start">✓ 無異常啟動與資料完整</text>
+</svg>

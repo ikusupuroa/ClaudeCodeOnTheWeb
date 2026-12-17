@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="100%" height="auto" role="img" aria-labelledby="stage3-flow-title stage3-flow-desc">
+  <title id="stage3-flow-title">階段 3 流程圖：資源逐一產生、模擬誤刪與 CSI VolumeSnapshot 還原驗證</title>
+  <desc id="stage3-flow-desc">依序展示部署 StorageClass 與 SnapshotClass（external-snapshotter v8.6.0）、app-cephfs-pvc 動態建立 PV、app-cephfs-demo :8080 寫入 hello-rookceph.txt 與 app-time.txt、拍攝 VolumeSnapshot app-pvc-snap、模擬刪除檔案、從快照還原建立 app-cephfs-pvc-restored 與 app-restore-verifier 驗證恢復，以及建立 snap-stage3 檢查點。</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/></marker>
+  <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#111111"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+  <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/></marker>
+  <marker id="arrow-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8F6B00"/></marker>
+</defs>
+  <rect x="0" y="0" width="1200" height="740" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="740" fill="url(#dot-grid)"/>
+  <!-- header bar -->
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="82" x2="1168" y2="82" stroke="#D9D9D9" stroke-width="1"/>
+  <!-- row containers -->
+  <rect x="32" y="96" width="1136" height="274" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="44" y="101" width="350" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="219.0" y="112.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle" letter-spacing="0.05em">PHASE 1 · 資源逐一產生與資料寫入（STEPS 01 → 04）</text>
+  <rect x="32" y="410" width="1136" height="266" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="44" y="415" width="380" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="234.0" y="426.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C7162B" text-anchor="middle" letter-spacing="0.05em">PHASE 2 · 模擬誤刪、快照還原與檢查點定格（STEPS 05 → 07）</text>
+  <!-- bottom legend bar -->
+  <rect x="32" y="688" width="1136" height="38" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <!-- arrows (drawn BEFORE nodes) -->
+  <path d="M 296,242 H 336" fill="none" stroke="#77216F" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-aub)"/>
+  <path d="M 588,242 H 628" fill="none" stroke="#E95420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+  <path d="M 880,242 H 920" fill="none" stroke="#77216F" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-aub)"/>
+  <path d="M 1038,358 V 382 Q 1038,390 1030,390 H 228 Q 220,390 220,398 V 440" fill="none" stroke="#C7162B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-danger)"/>
+  <path d="M 396,554 H 436" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+  <path d="M 788,554 H 828" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+  <!-- arrow label masks -->
+  <rect x="514.0" y="381.0" width="224" height="18" rx="3" fill="#FDF0F0" stroke="#C7162B" stroke-width="0.9"/>
+  <text x="626.0" y="393.4" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#C7162B" text-anchor="middle">快照就緒後 → 刻意執行 rm -f 模擬災難誤刪</text>
+  <!-- header text -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH STAGE 3  ·  PROVISIONING, DELETION &amp; SNAPSHOT RESTORE FLOW</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 3 流程圖：資源逐一產生、模擬誤刪與 CSI VolumeSnapshot 還原驗證</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="start">FSID: 21ff1d6f-709f-466e-82d4-3e4460ebb5b8 · 依序展示元件建立、Web App :8080 寫檔、快照、紅色刪除標記與還原驗證</text>
+  <rect x="1032" y="20" width="136" height="20" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="1100.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="middle">✓ snap-stage3</text>
+  <!-- STEP 01 -->
+  <rect x="44" y="126" width="252" height="232" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 48,127.5 H 292" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="56" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="85.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 01</text>
+  <rect x="206" y="136" width="78" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="245.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">+ 建立類別</text>
+  <text x="56" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">部署 StorageClass 與 VSC</text>
+  <text x="56" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">kubectl apply -f 03/04-*.yaml</text>
+  <line x1="56" y1="204" x2="284" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="56" y="214" width="228" height="32" rx="4" fill="#F8F1F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="64" y="228" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">+ StorageClass: rook-cephfs</text>
+  <text x="64" y="241" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">myfs · pool: myfs-replicated</text>
+  <rect x="56" y="254" width="228" height="32" rx="4" fill="#F8F1F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="64" y="268" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">+ external-snapshotter v8.6.0</text>
+  <text x="64" y="281" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">Snapshot CRDs + controller (128Mi)</text>
+  <rect x="56" y="294" width="228" height="32" rx="4" fill="#F8F1F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="64" y="308" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">+ csi-cephfsplugin-snapclass</text>
+  <text x="64" y="321" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">VolumeSnapshotClass (Delete)</text>
+  <text x="56" y="346" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#333333" text-anchor="start">FSID: 21ff1d6f-709f-466e-82d4-...</text>
+  <!-- STEP 02 -->
+  <rect x="336" y="126" width="252" height="232" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 340,127.5 H 584" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="348" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="377.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 02</text>
+  <rect x="498" y="136" width="78" height="18" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="537.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle">+ 動態建立</text>
+  <text x="348" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">PVC 觸發動態建立 PV</text>
+  <text x="348" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">kubectl apply -f 05-app-pvc-pod.yaml</text>
+  <line x1="348" y1="204" x2="576" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="348" y="214" width="228" height="36" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="356" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="start">+ PVC: app-cephfs-pvc</text>
+  <text x="356" y="244" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">1Gi · ReadWriteMany (RWX) · Bound</text>
+  <rect x="348" y="258" width="228" height="36" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="356" y="274" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="start">+ 動態 PV: pvc-3112fe21-...</text>
+  <text x="356" y="288" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">CephFS CSI Provisioner 自動建置</text>
+  <rect x="348" y="302" width="228" height="40" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="356" y="318" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="start">+ CephFS Subvolume (myfs)</text>
+  <text x="356" y="333" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">/volumes/csi/csi-vol-624e4a00-...</text>
+  <!-- STEP 03 (FOCAL) -->
+  <rect x="628" y="126" width="252" height="232" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 632,127.5 H 876" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="640" y="136" width="58" height="18" rx="3" fill="#E95420"/>
+  <text x="669.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 03</text>
+  <rect x="782" y="136" width="86" height="18" rx="3" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="825.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C74415" text-anchor="middle">FOCAL · 寫入</text>
+  <text x="640" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">部署 Web App 並寫入資料</text>
+  <text x="640" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">python:3.12-alpine + rook-app-pf</text>
+  <line x1="640" y1="204" x2="868" y2="204" stroke="#E95420" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="640" y="214" width="228" height="34" rx="4" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="648" y="229" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="start">+ app-cephfs-demo (:8080)</text>
+  <text x="648" y="242" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">rook-app-pf.service (SSH -L 8080)</text>
+  <rect x="640" y="256" width="228" height="36" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="648" y="272" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">+ /data/hello-rookceph.txt</text>
+  <text x="648" y="285" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">Pod 啟動自動寫入 UTC 時間戳記</text>
+  <rect x="640" y="300" width="228" height="38" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="648" y="316" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">+ /data/app-time.txt</text>
+  <text x="648" y="330" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">瀏覽器 http://localhost:8080 寫入</text>
+  <!-- STEP 04 -->
+  <rect x="920" y="126" width="236" height="232" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 924,127.5 H 1152" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="932" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="961.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 04</text>
+  <rect x="1066" y="136" width="78" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="1105.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">◈ 拍攝快照</text>
+  <text x="932" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">拍下 VolumeSnapshot</text>
+  <text x="932" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">VolumeSnapshot: app-pvc-snap</text>
+  <line x1="932" y1="204" x2="1144" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="932" y="214" width="212" height="38" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="940" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">+ VolumeSnapshot: app-pvc-snap</text>
+  <text x="940" y="244" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">source: app-cephfs-pvc</text>
+  <rect x="932" y="260" width="212" height="38" rx="4" fill="#F8F1F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="940" y="276" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">+ VolumeSnapshotContent</text>
+  <text x="940" y="290" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">snapcontent-6a299686-... (1Gi)</text>
+  <rect x="932" y="306" width="212" height="36" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="940" y="328" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ READYTOUSE = true (完成落盤)</text>
+  <!-- STEP 05 (RED DELETE HIGHLIGHT) -->
+  <rect x="44" y="440" width="352" height="224" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.8"/>
+  <path d="M 48,441.5 H 392" stroke="#C7162B" stroke-width="3" stroke-linecap="round"/>
+  <rect x="56" y="450" width="58" height="18" rx="3" fill="#C7162B"/>
+  <text x="85.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 05</text>
+  <rect x="280" y="450" width="104" height="18" rx="3" fill="#FFFFFF" stroke="#C7162B" stroke-width="1.2"/>
+  <text x="332.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C7162B" text-anchor="middle">✕ 紅色刪除標記</text>
+  <text x="56" y="490" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#900000" text-anchor="start">模擬誤刪應用程式資料</text>
+  <text x="56" y="507" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">kubectl exec deploy/app-cephfs-demo -- rm -f ...</text>
+  <line x1="56" y1="518" x2="384" y2="518" stroke="#C7162B" stroke-opacity="0.3" stroke-width="1"/>
+  <rect x="56" y="528" width="328" height="44" rx="4" fill="#FFFFFF" stroke="#C7162B" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <rect x="64" y="536" width="58" height="16" rx="2" fill="#C7162B"/>
+  <text x="93.0" y="547.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">DELETED</text>
+  <text x="130" y="548" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#C7162B" text-anchor="start">✕ /data/hello-rookceph.txt</text>
+  <text x="64" y="564" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="start">原 app-cephfs-pvc 內該檔案立即從目錄消失</text>
+  <rect x="56" y="582" width="328" height="32" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="66" y="602" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#333333" text-anchor="start">ls -la /data 已無目標檔案，模擬人為誤刪事故</text>
+  <rect x="56" y="622" width="328" height="30" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="66" y="641" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#0E8420" text-anchor="start">✓ app-pvc-snap 時間點快照未受影響、資料完好</text>
+  <!-- STEP 06 (RESTORE) -->
+  <rect x="436" y="440" width="352" height="224" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.6"/>
+  <path d="M 440,441.5 H 784" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="448" y="450" width="58" height="18" rx="3" fill="#0E8420"/>
+  <text x="477.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 06</text>
+  <rect x="684" y="450" width="92" height="18" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="730.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle">↺ 快照還原</text>
+  <text x="448" y="490" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#111111" text-anchor="start">從快照還原並驗證資料恢復</text>
+  <text x="448" y="507" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">kubectl apply -f 06-snapshot-and-restore.yaml</text>
+  <line x1="448" y1="518" x2="776" y2="518" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="448" y="528" width="328" height="42" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2"/>
+  <text x="458" y="545" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="start">+ app-cephfs-pvc-restored (Bound)</text>
+  <text x="458" y="561" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">dataSource: app-pvc-snap → PV pvc-bdd55c1f-...</text>
+  <rect x="448" y="578" width="328" height="42" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2"/>
+  <text x="458" y="595" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="start">+ Pod: app-restore-verifier (Succeeded)</text>
+  <text x="458" y="611" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#333333" text-anchor="start">✓ 救回 hello-rookceph.txt (時間戳一致)</text>
+  <rect x="448" y="626" width="328" height="28" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="458" y="644" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="start">↻ rollout restart app-cephfs-demo &amp; rook-app-pf</text>
+  <!-- STEP 07 (CHECKPOINT) -->
+  <rect x="828" y="440" width="328" height="224" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.6"/>
+  <path d="M 832,441.5 H 1152" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="840" y="450" width="58" height="18" rx="3" fill="#0E8420"/>
+  <text x="869.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 07</text>
+  <rect x="1044" y="450" width="100" height="18" rx="3" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="1094.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle">✓ 檢查點定格</text>
+  <text x="840" y="490" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#111111" text-anchor="start">建立 snap-stage3 檢查點</text>
+  <text x="840" y="507" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">LXD Host (btrfs-pool · ^rookceph-lab-)</text>
+  <line x1="840" y1="518" x2="1144" y2="518" stroke="#38B44A" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="840" y="528" width="304" height="38" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="850" y="544" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">lxc snapshot × 4 台 VM</text>
+  <text x="850" y="559" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">juju · k8s-1 · k8s-2 · k8s-3 → snap-stage3</text>
+  <rect x="840" y="574" width="304" height="38" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="850" y="590" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">lxc storage volume snapshot × 6 OSD</text>
+  <text x="850" y="605" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">rookceph-lab-osd-1a..3b → snap-stage3</text>
+  <rect x="840" y="620" width="304" height="32" rx="4" fill="#FFFFFF" stroke="#0E8420" stroke-width="1.2"/>
+  <text x="992.0" y="640.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#0E8420" text-anchor="middle">✓ 動態 PV / Web App / 快照全數定格留存</text>
+  <!-- legend -->
+  <text x="48" y="711" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="700" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="170" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">+ 資源產生與 CSI 快照</text>
+  <rect x="328" y="700" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="350" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">焦點：Web App :8080 讀寫</text>
+  <rect x="524" y="700" width="16" height="14" rx="3" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.4"/>
+  <text x="546" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#C7162B" text-anchor="start">✕ 模擬刪除 /data/hello-rookceph.txt</text>
+  <rect x="780" y="700" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="802" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#0E8420" text-anchor="start">↺ 快照還原驗證與 snap-stage3 通過</text>
+</svg>

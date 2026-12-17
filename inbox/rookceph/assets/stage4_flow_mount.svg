@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="100%" height="auto" role="img" aria-labelledby="stage4-flow-title stage4-flow-desc">
+  <title id="stage4-flow-title">階段 4 流程圖：Juju VM 提取憑證與新版 mount.ceph 跨界直連掛載時序</title>
+  <desc id="stage4-flow-desc">依序展示反查 PV subvolumePath、取出 rook-ceph-mon-endpoints 與 rook-csi-cephfs-node (csi-cephfs-node.1 aes 金鑰)、於 juju 安裝 ceph-common 並建立 /etc/ceph/csi-node.secret、以新版 mount -t ceph (0.044s) 掛載至 /mnt/app-pv、讀取 hello-rookceph.txt 與 app-time.txt 並雙向寫入 from-juju-vm.txt、安全卸載 /mnt/app-pv、拍攝 snap-stage4 後重掛供查驗。</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/></marker>
+  <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#111111"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+  <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/></marker>
+  <marker id="arrow-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8F6B00"/></marker>
+</defs>
+  <rect x="0" y="0" width="1200" height="740" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="740" fill="url(#dot-grid)"/>
+  <!-- header bar -->
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="82" x2="1168" y2="82" stroke="#D9D9D9" stroke-width="1"/>
+  <!-- row containers -->
+  <rect x="32" y="96" width="1136" height="274" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="44" y="101" width="396" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="242.0" y="112.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle" letter-spacing="0.05em">PHASE 1 · 反查資訊、相容金鑰與瞬時掛載（STEPS 01 → 04）</text>
+  <rect x="32" y="410" width="1136" height="266" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="44" y="415" width="406" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="247.0" y="426.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle" letter-spacing="0.05em">PHASE 2 · 雙向讀寫驗證、安全卸載與檢查點（STEPS 05 → 07）</text>
+  <!-- bottom legend bar -->
+  <rect x="32" y="688" width="1136" height="38" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <!-- arrows (drawn BEFORE nodes) -->
+  <path d="M 296,242 H 336" fill="none" stroke="#77216F" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-aub)"/>
+  <path d="M 588,242 H 628" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-info)"/>
+  <path d="M 880,242 H 920" fill="none" stroke="#E95420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+  <path d="M 1038,358 V 382 Q 1038,390 1030,390 H 228 Q 220,390 220,398 V 440" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <path d="M 396,554 H 436" fill="none" stroke="#8F6B00" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-warn)"/>
+  <path d="M 788,554 H 828" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+  <!-- arrow label masks -->
+  <rect x="524.0" y="381.0" width="212" height="18" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="0.9"/>
+  <text x="630.0" y="393.4" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle">0.044s 掛載成功 → 跨界雙向讀寫驗證</text>
+  <!-- header text -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH STAGE 4  ·  EXTERNAL MOUNT, BIDIRECTIONAL IO &amp; SNAPSHOT FLOW</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 4 流程圖：Juju VM 提取憑證與新版 mount.ceph 跨界直連掛載時序</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="start">FSID: 21ff1d6f-709f-466e-82d4-3e4460ebb5b8 · 完整呈現反查路徑、aes 金鑰、0.044s 掛載、雙向寫入、卸載拍 snap-stage4 與重掛</text>
+  <rect x="1032" y="20" width="136" height="20" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="1100.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="middle">✓ snap-stage4</text>
+  <!-- STEP 01 -->
+  <rect x="44" y="126" width="252" height="232" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 48,127.5 H 292" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="56" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="85.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 01</text>
+  <rect x="202" y="136" width="82" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="243.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">① 反查路徑</text>
+  <text x="56" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">反查 PV subvolumePath</text>
+  <text x="56" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">kubectl get pvc/pv -o jsonpath</text>
+  <line x1="56" y1="204" x2="284" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="56" y="214" width="228" height="36" rx="4" fill="#F8F1F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="64" y="229" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">app-cephfs-pvc → PV</text>
+  <text x="64" y="243" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">pvc-3112fe21-4c14-48db-...</text>
+  <rect x="56" y="258" width="228" height="42" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="64" y="274" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">volumeAttributes.subvolumePath</text>
+  <text x="64" y="290" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">/volumes/csi/csi-vol-624e4a00-...</text>
+  <rect x="56" y="308" width="228" height="36" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="64" y="324" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">rook-ceph-tools 交叉核對</text>
+  <text x="64" y="337" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">ceph fs subvolume getpath myfs</text>
+  <!-- STEP 02 -->
+  <rect x="336" y="126" width="252" height="232" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 340,127.5 H 584" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="348" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="377.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 02</text>
+  <rect x="494" y="136" width="82" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="535.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">② 提取憑證</text>
+  <text x="348" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">取出 Mon IP 與 aes 金鑰</text>
+  <text x="348" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">ConfigMap + Secret (rook-ceph)</text>
+  <line x1="348" y1="204" x2="576" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="348" y="214" width="228" height="40" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="356" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="start">rook-ceph-mon-endpoints</text>
+  <text x="356" y="244" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">10.28.93.135/.168/.114:6789 (lxdbr0)</text>
+  <rect x="348" y="262" width="228" height="42" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="356" y="278" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">rook-csi-cephfs-node (Secret)</text>
+  <text x="356" y="294" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#333333" text-anchor="start">csi-cephfs-node.1 · aes 40 字元金鑰</text>
+  <rect x="348" y="312" width="228" height="32" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="356" y="331" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="600" fill="#333333" text-anchor="start">避開 admin AES-256 遭 Kernel 6.8 拒絕</text>
+  <!-- STEP 03 -->
+  <rect x="628" y="126" width="252" height="232" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 632,127.5 H 876" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="640" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="669.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 03</text>
+  <rect x="786" y="136" width="82" height="18" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="827.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle">③ 客端準備</text>
+  <text x="640" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">Juju 安裝與建 Secret 檔</text>
+  <text x="640" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">rookceph-lab-juju (10.28.93.233)</text>
+  <line x1="640" y1="204" x2="868" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="640" y="214" width="228" height="38" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="648" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="start">+ apt install ceph-common</text>
+  <text x="648" y="244" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">19.2.3 → /usr/sbin/mount.ceph</text>
+  <rect x="640" y="260" width="228" height="42" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="648" y="276" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">+ /etc/ceph/csi-node.secret</text>
+  <text x="648" y="292" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">chmod 600 · 純 40 字元金鑰無換行</text>
+  <rect x="640" y="310" width="228" height="34" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="648" y="331" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="start">✓ nc -zv 6789 / 3300 TCP 連通通過</text>
+  <!-- STEP 04 (FOCAL) -->
+  <rect x="920" y="126" width="236" height="232" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 924,127.5 H 1152" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="932" y="136" width="58" height="18" rx="3" fill="#E95420"/>
+  <text x="961.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 04</text>
+  <rect x="1056" y="136" width="88" height="18" rx="3" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="1100.0" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C74415" text-anchor="middle">FOCAL · 0.044s</text>
+  <text x="932" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">mount -t ceph 直連掛載</text>
+  <text x="932" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">掛載目標：/mnt/app-pv</text>
+  <line x1="932" y1="204" x2="1144" y2="204" stroke="#E95420" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="932" y="214" width="212" height="44" rx="4" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="940" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C74415" text-anchor="start">csi-cephfs-node.1@21ff1d6f-...</text>
+  <text x="940" y="246" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">.myfs=/volumes/csi/csi-vol-...</text>
+  <rect x="932" y="266" width="212" height="36" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="940" y="282" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#333333" text-anchor="start">-o mon_addr=ip1/ip2/ip3,</text>
+  <text x="940" y="295" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">   secretfile=/etc/ceph/csi-node.secret</text>
+  <rect x="932" y="310" width="212" height="34" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2"/>
+  <text x="940" y="331" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ 0.044s 瞬時掛載 (df -Th: 1.0G)</text>
+  <!-- STEP 05 -->
+  <rect x="44" y="440" width="352" height="224" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.6"/>
+  <path d="M 48,441.5 H 392" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="56" y="450" width="58" height="18" rx="3" fill="#0E8420"/>
+  <text x="85.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 05</text>
+  <rect x="292" y="450" width="92" height="18" rx="3" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="338.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle">⇄ 雙向讀寫</text>
+  <text x="56" y="490" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#111111" text-anchor="start">跨界讀取與雙向寫入驗證</text>
+  <text x="56" y="507" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">Juju /mnt/app-pv  ↔  K8s Pod /data</text>
+  <line x1="56" y1="518" x2="384" y2="518" stroke="#38B44A" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="56" y="528" width="328" height="44" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="66" y="544" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#111111" text-anchor="start">讀出階段 3 檔案（內容與時間戳完全一致）</text>
+  <text x="66" y="561" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">cat /mnt/app-pv/hello-rookceph.txt &amp; app-time.txt</text>
+  <rect x="56" y="578" width="328" height="42" rx="4" fill="#FFFFFF" stroke="#0E8420" stroke-width="1.2"/>
+  <text x="66" y="595" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">+ 雙向寫入 /mnt/app-pv/from-juju-vm.txt</text>
+  <text x="66" y="611" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#333333" text-anchor="start">從 Juju VM 寫入新檔，驗證同步落盤</text>
+  <rect x="56" y="626" width="328" height="28" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="66" y="644" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="start">✓ K8s deploy/app-cephfs-demo 即時讀回 3 份檔案</text>
+  <!-- STEP 06 (SAFE UNMOUNT) -->
+  <rect x="436" y="440" width="352" height="224" rx="6" fill="#FFF8E1" stroke="#EFB700" stroke-width="1.6"/>
+  <path d="M 440,441.5 H 784" stroke="#EFB700" stroke-width="3" stroke-linecap="round"/>
+  <rect x="448" y="450" width="58" height="18" rx="3" fill="#8F6B00"/>
+  <text x="477.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 06</text>
+  <rect x="684" y="450" width="92" height="18" rx="3" fill="#FFFFFF" stroke="#EFB700" stroke-width="1"/>
+  <text x="730.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#8F6B00" text-anchor="middle">⏏ 安全卸載</text>
+  <text x="448" y="490" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#111111" text-anchor="start">安全卸載 /mnt/app-pv</text>
+  <text x="448" y="507" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">sudo umount /mnt/app-pv</text>
+  <line x1="448" y1="518" x2="776" y2="518" stroke="#EFB700" stroke-opacity="0.5" stroke-width="1"/>
+  <rect x="448" y="528" width="328" height="40" rx="4" fill="#FFFFFF" stroke="#EFB700" stroke-width="1"/>
+  <text x="458" y="544" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#8F6B00" text-anchor="start">mountpoint -q → Unmounted cleanly</text>
+  <text x="458" y="559" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">先解除核心 CephFS client 連線</text>
+  <rect x="448" y="576" width="328" height="42" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="458" y="593" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">為什麼拍快照前必須先卸載？</text>
+  <text x="458" y="609" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">避免將活躍掛載點狀態一同凍結，導致日後還原卡死</text>
+  <rect x="448" y="626" width="328" height="28" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="458" y="644" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#333333" text-anchor="start">保留 /etc/ceph/csi-node.secret 供快照後重掛</text>
+  <!-- STEP 07 (SNAPSHOT & REMOUNT) -->
+  <rect x="828" y="440" width="328" height="224" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.6"/>
+  <path d="M 832,441.5 H 1152" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="840" y="450" width="58" height="18" rx="3" fill="#0E8420"/>
+  <text x="869.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 07</text>
+  <rect x="1032" y="450" width="112" height="18" rx="3" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="1088.0" y="462.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle">✓ 快照 → 重掛</text>
+  <text x="840" y="490" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#111111" text-anchor="start">拍 snap-stage4 並重掛查驗</text>
+  <text x="840" y="507" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">4 VM + 6 OSD → Remount /mnt/app-pv</text>
+  <line x1="840" y1="518" x2="1144" y2="518" stroke="#38B44A" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="840" y="528" width="304" height="40" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="850" y="544" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">① 建立 snap-stage4 (4 VM + 6 OSD)</text>
+  <text x="850" y="559" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">ceph status HEALTH_OK · 65 active+clean</text>
+  <rect x="840" y="576" width="304" height="40" rx="4" fill="#FFFFFF" stroke="#0066CC" stroke-width="1"/>
+  <text x="850" y="592" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="start">② ↻ 重新執行 mount -t ceph</text>
+  <text x="850" y="607" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">重掛 /mnt/app-pv 供人員現場直接查驗</text>
+  <rect x="840" y="624" width="304" height="28" rx="4" fill="#FFFFFF" stroke="#0E8420" stroke-width="1.2"/>
+  <text x="992.0" y="642.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle">✓ 現場 3 份檔案與 :8080 皆保持可查驗狀態</text>
+  <!-- legend -->
+  <text x="48" y="711" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="700" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="170" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">反查路徑與 aes 金鑰</text>
+  <rect x="316" y="700" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="338" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">焦點：新版 mount.ceph 0.044s 掛載</text>
+  <rect x="556" y="700" width="16" height="14" rx="3" fill="#FFF8E1" stroke="#EFB700" stroke-width="1.4"/>
+  <text x="578" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#8F6B00" text-anchor="start">安全卸載（防快照凍結）</text>
+  <rect x="744" y="700" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="766" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#0E8420" text-anchor="start">雙向讀寫驗證、snap-stage4 與重掛查驗</text>
+</svg>

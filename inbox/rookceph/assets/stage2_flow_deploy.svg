@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="100%" height="auto" role="img" aria-labelledby="stage2-flow-title stage2-flow-desc">
+  <title id="stage2-flow-title">階段 2 部署流程圖：Rook-Ceph 分步建置與元件逐步產生順序</title>
+  <desc id="stage2-flow-desc">依序呈現階段 2 的 8 個步驟：建立並掛載 6 顆 6GB 卷至 k8s-1..3、套用 crds.yaml 與 common.yaml、部署 csi-operator.yaml 與 operator.yaml、套用 01-cluster.yaml 長出 3 MON 2 MGR 6 OSD、套用 02-filesystem.yaml 長出 2 MDS myfs 與 myfs-csi、部署 toolbox 與 Dashboard :8443、備份 7 份 YAML 至 juju VM、同步拍攝 snap-stage2</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/></marker>
+  <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#111111"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+</defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="760" fill="url(#dot-grid)"/>
+  <rect x="32" y="92" width="1136" height="280" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="46" y="97" width="608" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="350.0" y="108.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#767676" text-anchor="middle" letter-spacing="0.05em">PHASE A · 裸碟準備與 ROOK 基礎控制層 (步驟 01 → 04：建構 SCHEMA、OPERATOR 與 CEPH 引擎)</text>
+  <rect x="32" y="420" width="1136" height="276" rx="8" fill="#F7F7F7" stroke="#E95420" stroke-width="1.2"/>
+  <path d="M 40,420 H 1160" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="46" y="425" width="640" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="366.0" y="436.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.05em">PHASE B · CEPHFS、維運介面、外部備份與檢查點 (步驟 05 → 08：長出 MYFS、DASHBOARD 與 SNAP-STAGE2)</text>
+  <path d="M 300,240 H 328" fill="none" stroke="#111111" stroke-width="1.6" marker-end="url(#arrow-ink)"/>
+  <path d="M 584,240 H 612" fill="none" stroke="#111111" stroke-width="1.6" marker-end="url(#arrow-ink)"/>
+  <path d="M 868,240 H 896" fill="none" stroke="#E95420" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+  <path d="M 1024,356 V 388 Q 1024,396 1016,396 H 180 Q 172,396 172,404 V 452" fill="none" stroke="#E95420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+  <path d="M 300,566 H 328" fill="none" stroke="#77216F" stroke-width="1.6" marker-end="url(#arrow-aub)"/>
+  <path d="M 584,566 H 612" fill="none" stroke="#77216F" stroke-width="1.6" marker-end="url(#arrow-aub)"/>
+  <path d="M 868,566 H 896" fill="none" stroke="#0E8420" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <rect x="402.0" y="387.0" width="392" height="18" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="0.9"/>
+  <text x="598.0" y="399.20" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#C74415" text-anchor="middle">CephCluster Ready (HEALTH_OK) · 繼續部署 CephFS 與維運元件</text>
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="80" x2="1168" y2="80" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL KUBERNETES 1.35  ·  DEPLOYMENT SEQUENCE  ·  STAGE 2 / 7</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 2 部署流程圖：從 6 顆裸碟掛載到 HEALTH_OK 與 snap-stage2</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="start">展示 Rook-Ceph v1.21.1 嚴格依賴順序與每一步新生成的元件（CRD → Operator → 3 MON/2 MGR/6 OSD → myfs → 備份 → 快照）</text>
+  <rect x="788" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="802.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S1</text>
+  <rect x="822" y="20" width="28" height="20" rx="3" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="836.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">S2</text>
+  <rect x="856" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="870.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S3</text>
+  <rect x="890" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="904.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S4</text>
+  <rect x="924" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="938.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S5</text>
+  <rect x="958" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="972.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S6</text>
+  <rect x="992" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="1006.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S7</text>
+  <rect x="1032" y="20" width="136" height="20" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="1100.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="middle">✓ snap-stage2</text>
+  <text x="1168" y="58" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="end">共 8 步驟 · FSID 21ff1d6f-709f-466e-82d4-3e4460ebb5b8</text>
+  <rect x="44" y="124" width="256" height="232" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.2"/>
+  <path d="M 48,125.5 H 296" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <rect x="56" y="136" width="62" height="18" rx="3" fill="#2C001E"/>
+  <text x="87.0" y="148.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 01</text>
+  <rect x="192" y="136" width="96" height="18" rx="3" fill="#F7F7F7" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="240.0" y="148.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#666666" text-anchor="middle">LXD Host</text>
+  <text x="56" y="174" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">建 6 顆 6GB 卷並掛至 k8s-1..3</text>
+  <rect x="56" y="184" width="232" height="24" rx="3" fill="#111111"/>
+  <text x="62" y="199.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#FFFFFF" text-anchor="start">lxc storage volume create / attach</text>
+  <text x="56" y="224" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#767676" text-anchor="start">本步產生元件 (+BORN)</text>
+  <rect x="56" y="232" width="232" height="25" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="62" y="247.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ osd-1a, osd-1b (2×6G) → k8s-1</text>
+  <rect x="56" y="261" width="232" height="25" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="62" y="276.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ osd-2a, osd-2b (2×6G) → k8s-2</text>
+  <rect x="56" y="290" width="232" height="25" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="62" y="305.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ osd-3a, osd-3b (2×6G) → k8s-3</text>
+  <rect x="56" y="319" width="232" height="25" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="62" y="334.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">✓ 每台 lsblk 現 /dev/sdb, sdc</text>
+  <rect x="328" y="124" width="256" height="232" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="340" y="136" width="62" height="18" rx="3" fill="#2C001E"/>
+  <text x="371.0" y="148.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 02</text>
+  <rect x="476" y="136" width="96" height="18" rx="3" fill="#F7F7F7" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="524.0" y="148.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#666666" text-anchor="middle">Juju VM</text>
+  <text x="340" y="174" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">crds.yaml + common.yaml</text>
+  <rect x="340" y="184" width="232" height="24" rx="3" fill="#111111"/>
+  <text x="346" y="199.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#FFFFFF" text-anchor="start">kubectl create -f crds.yaml common.yaml</text>
+  <text x="340" y="224" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#767676" text-anchor="start">本步產生元件 (+BORN)</text>
+  <rect x="340" y="232" width="232" height="34" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="346" y="252.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ Ceph CRDs (Cluster / FS)</text>
+  <rect x="340" y="272" width="232" height="34" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="346" y="292.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ Namespace: rook-ceph</text>
+  <rect x="340" y="312" width="232" height="34" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="346" y="332.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ ServiceAccount / RBAC 權限</text>
+  <rect x="612" y="124" width="256" height="232" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.2"/>
+  <path d="M 616,125.5 H 864" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="624" y="136" width="62" height="18" rx="3" fill="#2C001E"/>
+  <text x="655.0" y="148.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 03</text>
+  <rect x="760" y="136" width="96" height="18" rx="3" fill="#F7F7F7" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="808.0" y="148.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#666666" text-anchor="middle">Juju VM</text>
+  <text x="624" y="174" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">csi-operator + operator.yaml</text>
+  <rect x="624" y="184" width="232" height="24" rx="3" fill="#111111"/>
+  <text x="630" y="199.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#FFFFFF" text-anchor="start">kubectl create -f csi-operator operator</text>
+  <text x="624" y="224" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#767676" text-anchor="start">本步產生元件 (+BORN)</text>
+  <rect x="624" y="232" width="232" height="34" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="630" y="252.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ ceph-csi-controller-manager</text>
+  <rect x="624" y="272" width="232" height="34" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="630" y="292.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ CSI cephfs/rbd ctrl &amp; node</text>
+  <rect x="624" y="312" width="232" height="34" rx="4" fill="#FDF2EE" stroke="#E95420" stroke-width="1"/>
+  <text x="630" y="332.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ rook-ceph-operator (1/1 Ready)</text>
+  <rect x="896" y="124" width="256" height="232" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.6"/>
+  <path d="M 900,125.5 H 1148" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="908" y="136" width="62" height="18" rx="3" fill="#E95420"/>
+  <text x="939.0" y="148.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 04</text>
+  <rect x="1044" y="136" width="96" height="18" rx="3" fill="#F7F7F7" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="1092.0" y="148.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#666666" text-anchor="middle">核心叢集</text>
+  <text x="908" y="174" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">01-cluster.yaml 長出核心服務</text>
+  <rect x="908" y="184" width="232" height="24" rx="3" fill="#111111"/>
+  <text x="914" y="199.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#FFFFFF" text-anchor="start">kubectl apply -f 01-cluster.yaml</text>
+  <text x="908" y="224" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#767676" text-anchor="start">本步產生元件 (+BORN)</text>
+  <rect x="908" y="232" width="232" height="25" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="914" y="247.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ 3 MON (a/b/c) · 2 MGR (a/b)</text>
+  <rect x="908" y="261" width="232" height="25" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="914" y="276.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ 6 OSD (0..5 BlueStore 36G)</text>
+  <rect x="908" y="290" width="232" height="25" rx="4" fill="#FDF2EE" stroke="#E95420" stroke-width="1"/>
+  <text x="914" y="305.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ keyType: aes · osd_mem=896M</text>
+  <rect x="908" y="319" width="232" height="25" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="914" y="334.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">✓ HEALTH_OK · FSID 21ff1d6f...</text>
+  <rect x="44" y="452" width="256" height="228" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.2"/>
+  <path d="M 48,453.5 H 296" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="56" y="464" width="62" height="18" rx="3" fill="#2C001E"/>
+  <text x="87.0" y="476.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 05</text>
+  <rect x="192" y="464" width="96" height="18" rx="3" fill="#F7F7F7" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="240.0" y="476.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#666666" text-anchor="middle">CephFS</text>
+  <text x="56" y="502" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">02-filesystem.yaml (myfs)</text>
+  <rect x="56" y="512" width="232" height="24" rx="3" fill="#111111"/>
+  <text x="62" y="527.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#FFFFFF" text-anchor="start">kubectl apply -f 02-filesystem.yaml</text>
+  <text x="56" y="552" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#767676" text-anchor="start">本步產生元件 (+BORN)</text>
+  <rect x="56" y="560" width="232" height="34" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="62" y="580.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ CephFilesystem: myfs (3 副本)</text>
+  <rect x="56" y="600" width="232" height="34" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="62" y="620.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ 2 MDS: myfs-b Active / a Standby</text>
+  <rect x="56" y="640" width="232" height="34" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="62" y="660.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ myfs-csi (SubVolumeGroup csi)</text>
+  <rect x="328" y="452" width="256" height="228" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.2"/>
+  <path d="M 332,453.5 H 580" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="340" y="464" width="62" height="18" rx="3" fill="#2C001E"/>
+  <text x="371.0" y="476.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 06</text>
+  <rect x="476" y="464" width="96" height="18" rx="3" fill="#F7F7F7" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="524.0" y="476.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#666666" text-anchor="middle">維運與介面</text>
+  <text x="340" y="502" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">toolbox.yaml + Dashboard :8443</text>
+  <rect x="340" y="512" width="232" height="24" rx="3" fill="#111111"/>
+  <text x="346" y="527.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#FFFFFF" text-anchor="start">create toolbox + systemd-run pf :8443</text>
+  <text x="340" y="552" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#767676" text-anchor="start">本步產生元件 (+BORN)</text>
+  <rect x="340" y="560" width="232" height="34" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="346" y="580.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ rook-ceph-tools (ceph CLI)</text>
+  <rect x="340" y="600" width="232" height="34" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="346" y="620.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ rook-ceph-mgr-dashboard :8443</text>
+  <rect x="340" y="640" width="232" height="34" rx="4" fill="#FDF2EE" stroke="#E95420" stroke-width="1"/>
+  <text x="346" y="660.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ rook-dashboard-pf (HTTPS 200)</text>
+  <rect x="612" y="452" width="256" height="228" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 616,453.5 H 864" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="624" y="464" width="62" height="18" rx="3" fill="#77216F"/>
+  <text x="655.0" y="476.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 07</text>
+  <rect x="760" y="464" width="96" height="18" rx="3" fill="#F7F7F7" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="808.0" y="476.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#666666" text-anchor="middle">DR 外部備份</text>
+  <text x="624" y="502" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">備份 7 份 YAML 至 juju VM</text>
+  <rect x="624" y="512" width="232" height="24" rx="3" fill="#111111"/>
+  <text x="630" y="527.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#FFFFFF" text-anchor="start">kubectl get cm/secret &gt; ~/backup/</text>
+  <text x="624" y="552" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#767676" text-anchor="start">本步產生元件 (+BORN)</text>
+  <rect x="624" y="560" width="232" height="25" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="630" y="575.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ mon-endpoints / csi-config (×2)</text>
+  <rect x="624" y="589" width="232" height="25" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="630" y="604.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ rook-ceph-mon / admin-keyring</text>
+  <rect x="624" y="618" width="232" height="25" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="630" y="633.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ dashboard-pwd / csi-cephfs-node</text>
+  <rect x="624" y="647" width="232" height="25" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="630" y="662.9" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">✓ 共 7 份存於 K8s 叢集外</text>
+  <rect x="896" y="452" width="256" height="228" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.5"/>
+  <path d="M 900,453.5 H 1148" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="908" y="464" width="62" height="18" rx="3" fill="#0E8420"/>
+  <text x="939.0" y="476.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 08</text>
+  <rect x="1044" y="464" width="96" height="18" rx="3" fill="#F7F7F7" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="1092.0" y="476.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#666666" text-anchor="middle">Checkpoint</text>
+  <text x="908" y="502" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">同步拍下 snap-stage2 檢查點</text>
+  <rect x="908" y="512" width="232" height="24" rx="3" fill="#111111"/>
+  <text x="914" y="527.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#FFFFFF" text-anchor="start">lxc snapshot + volume snapshot</text>
+  <text x="908" y="552" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#767676" text-anchor="start">本步產生元件 (+BORN)</text>
+  <rect x="908" y="560" width="232" height="34" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="914" y="580.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ 4 台 VM Root snap-stage2</text>
+  <rect x="908" y="600" width="232" height="34" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="914" y="620.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">+ 6 顆 OSD 卷 snap-stage2</text>
+  <rect x="908" y="640" width="232" height="34" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="914" y="660.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.0" font-weight="600" fill="#111111" text-anchor="start">✓ 狀態完全對齊，供階段 3 銜接</text>
+  <rect x="32" y="708" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="48" y="732" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="721" width="22" height="14" rx="3" fill="#2C001E"/>
+  <text x="176" y="732" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">依賴前置步驟</text>
+  <rect x="280" y="721" width="22" height="14" rx="3" fill="#E95420"/>
+  <text x="308" y="732" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">核心叢集誕生 (01-cluster.yaml)</text>
+  <rect x="516" y="721" width="22" height="14" rx="3" fill="#77216F"/>
+  <text x="544" y="732" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">CephFS / 外部 7 YAML 備份</text>
+  <rect x="728" y="721" width="22" height="14" rx="3" fill="#0E8420"/>
+  <text x="756" y="732" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">雙資源同步快照 (snap-stage2)</text>
+  <rect x="960" y="721" width="16" height="14" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="982" y="732" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">6 顆 OSD 裸碟</text>
+</svg>

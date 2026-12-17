@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="100%" height="auto" role="img" aria-labelledby="stage4-arch-title stage4-arch-desc">
+  <title id="stage4-arch-title">階段 4 架構圖：Juju VM 跨出 K8s 透過 lxdbr0 直連掛載 CephFS 真實路徑</title>
+  <desc id="stage4-arch-desc">rookceph-lab-juju 查詢 K8s API 取得 PV subvolumePath、rook-ceph-mon-endpoints 與 rook-csi-cephfs-node (csi-cephfs-node.1 aes 金鑰) 後，透過 lxdbr0 以新版 mount.ceph (0.044s) 掛載 FSID 21ff1d6f-709f-466e-82d4-3e4460ebb5b8 的 myfs 至 /mnt/app-pv，完成雙向寫入 from-juju-vm.txt、安全卸載拍 snap-stage4 與重掛查驗。</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/></marker>
+  <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#111111"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+  <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/></marker>
+  <marker id="arrow-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8F6B00"/></marker>
+</defs>
+  <rect x="0" y="0" width="1200" height="780" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="780" fill="url(#dot-grid)"/>
+  <!-- bg -->
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="80" x2="1168" y2="80" stroke="#D9D9D9" stroke-width="1"/>
+  <rect x="32" y="722" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <!-- zones -->
+  <rect x="32" y="92" width="244" height="100" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="46" y="97" width="138" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="115.0" y="107.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#767676" text-anchor="middle" letter-spacing="0.06em">LXD 宿主機 · 基礎設施</text>
+  <rect x="300" y="92" width="868" height="100" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="314" y="97" width="172" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="400.0" y="107.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#767676" text-anchor="middle" letter-spacing="0.06em">雙網路隔離層 · LXD BRIDGE</text>
+  <rect x="32" y="212" width="244" height="348" rx="8" fill="#FDF2EE" stroke="#E95420" stroke-width="1.2"/>
+  <path d="M 40,212 H 268" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="46" y="217" width="166" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="129.0" y="227.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.06em">K8S 叢集外部 · 主控台 VM</text>
+  <rect x="300" y="212" width="868" height="348" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="314" y="217" width="584" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="606.0" y="227.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#767676" text-anchor="middle" letter-spacing="0.05em">CANONICAL K8S 控制資訊 ＋ ROOK-CEPH（FSID: 21ff1d6f-709f-466e-82d4-3e4460ebb5b8 · 階段 4）</text>
+  <rect x="300" y="584" width="868" height="120" rx="8" fill="#F7F7F7" stroke="#007B9E" stroke-width="1.2"/>
+  <rect x="314" y="589" width="436" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="532.0" y="599.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle" letter-spacing="0.06em">LXD 儲存池 · BTRFS-POOL（6 顆 6GB 獨立 OSD 裸碟承載底層資料塊）</text>
+  <rect x="32" y="584" width="244" height="120" rx="8" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2"/>
+  <rect x="46" y="589" width="156" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="124.0" y="599.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle" letter-spacing="0.06em">檢查點 · SNAP-STAGE4</text>
+  <!-- arrows -->
+  <path d="M 264,142 H 316" fill="none" stroke="#666666" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-muted)"/>
+  <path d="M 264,274 H 286 Q 290,274 290,270 V 132 Q 290,128 294,128 H 316" fill="none" stroke="#0066CC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-info)" marker-start="url(#arrow-info)"/>
+  <path d="M 264,292 H 316" fill="none" stroke="#77216F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aub)"/>
+  <path d="M 720,292 H 744" fill="none" stroke="#77216F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4" marker-end="url(#arrow-aub)"/>
+  <path d="M 732,146 V 352 Q 732,358 726,358 H 446 Q 440,358 440,364 V 374" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-info)"/>
+  <path d="M 564,452 H 596" fill="none" stroke="#0066CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-info)"/>
+  <path d="M 844,452 H 876" fill="none" stroke="#E95420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-orange)"/>
+  <path d="M 1014,530 V 544 Q 1014,548 1008,548 H 294 Q 288,548 288,542 V 516 Q 288,512 284,512 H 264" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4" marker-end="url(#arrow-green)" marker-start="url(#arrow-green)"/>
+  <path d="M 383,618 V 530" fill="none" stroke="#007B9E" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+  <path d="M 509,618 V 530" fill="none" stroke="#007B9E" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+  <path d="M 671,618 V 530" fill="none" stroke="#007B9E" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+  <path d="M 797,618 V 530" fill="none" stroke="#007B9E" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+  <path d="M 959,618 V 530" fill="none" stroke="#007B9E" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+  <path d="M 1085,618 V 530" fill="none" stroke="#007B9E" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+  <!-- labels -->
+  <rect x="270.0" y="191.0" width="40" height="18" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="290" y="203.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#0066CC" text-anchor="middle">eth0</text>
+  <rect x="263.0" y="303.0" width="54" height="18" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="290" y="315.4" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#77216F" text-anchor="middle">① 查詢</text>
+  <rect x="602.0" y="189.0" width="260" height="18" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="0.9"/>
+  <text x="732" y="201.4" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#0066CC" text-anchor="middle">②③ 新版 mount.ceph (0.044s) 經 lxdbr0</text>
+  <rect x="442.0" y="539.0" width="424" height="18" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="0.9"/>
+  <text x="654" y="551.4" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#0E8420" text-anchor="middle">④ 雙向讀寫 /mnt/app-pv（hello-rookceph · app-time · from-juju-vm.txt）</text>
+  <!-- nodes -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL KUBERNETES 1.35  ·  PROGRESSIVE ARCHITECTURE  ·  STAGE 4 / 7</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 4：Juju VM 跨出 K8s 叢集透過 lxdbr0 直連掛載 CephFS 真實路徑</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="start">反查 subvolumePath 與 csi-cephfs-node.1 (aes)，以新版 mount.ceph (0.044s) 直連掛載 /mnt/app-pv</text>
+  <rect x="788" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="802.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S1</text>
+  <rect x="822" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="836.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S2</text>
+  <rect x="856" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="870.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S3</text>
+  <rect x="890" y="20" width="28" height="20" rx="3" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="904.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">S4</text>
+  <rect x="924" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="938.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S5</text>
+  <rect x="958" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="972.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S6</text>
+  <rect x="992" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="1006.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S7</text>
+  <rect x="1032" y="20" width="136" height="20" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="1100.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="middle">✓ snap-stage4</text>
+  <text x="1168" y="58" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="end">FSID: 21ff1d6f-709f-466e-82d4-3e4460ebb5b8  |  ^rookceph-lab-</text>
+  <rect x="44" y="118" width="220" height="62" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.2"/>
+  <text x="154.0" y="147.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="middle">LXD Host (btrfs-pool)</text>
+  <text x="154.0" y="162.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="middle">4 VM (105GB) + 6 OSD (36GB)</text>
+  <rect x="316" y="118" width="836" height="28" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.3"/>
+  <text x="328" y="136" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0066CC" text-anchor="start">Public Network: lxdbr0 (10.28.93.0/24 · NAT 對外)</text>
+  <text x="1140" y="135.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="end">承載：K8s API · Ceph public_network (MON/MDS) · 階段 4 外部 mount.ceph</text>
+  <rect x="316" y="154" width="836" height="28" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.3"/>
+  <text x="328" y="172" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#007B9E" text-anchor="start">Cluster Network: rookceph-lab-cn (10.99.0.0/24 · nat=false)</text>
+  <text x="1140" y="171.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="end">純淨內網：專責 OSD 3 副本複寫 / Backfill (cluster_network)</text>
+  <!-- left column -->
+  <rect x="44" y="240" width="220" height="92" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.2"/>
+  <path d="M 45.5,245 V 327" stroke="#E95420" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="54" y="248" width="124" height="16" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="116.0" y="259.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle">Juju 3.6 Controller</text>
+  <text x="56" y="279" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">rookceph-lab-juju</text>
+  <text x="56" y="296" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#666666" text-anchor="start">10.28.93.233 · Ubuntu 24.04</text>
+  <text x="56" y="313" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#333333" text-anchor="start">Linux Kernel 6.8 · lxdbr0</text>
+  <rect x="44" y="348" width="220" height="196" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 48,349.5 H 260" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="54" y="356" width="96" height="16" rx="3" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="102.0" y="367.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">STAGE 4 FOCAL</text>
+  <text x="56" y="387" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">CephFS 外部掛載客端</text>
+  <text x="56" y="404" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">ceph-common 19.2.3 (mount.ceph)</text>
+  <text x="56" y="420" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">/etc/ceph/csi-node.secret (600)</text>
+  <text x="56" y="444" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#77216F" text-anchor="start">① 反查 PV subvolumePath</text>
+  <text x="56" y="463" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#0066CC" text-anchor="start">② 取 Mon IP + csi-cephfs-node</text>
+  <text x="56" y="482" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start">③ 新版 mount.ceph (0.044s)</text>
+  <text x="56" y="504" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#111111" text-anchor="start">掛載點：/mnt/app-pv (1.0G)</text>
+  <text x="56" y="525" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#0E8420" text-anchor="start">④ 讀寫 hello / time / from-juju</text>
+  <!-- right top cards -->
+  <rect x="316" y="244" width="404" height="96" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.2"/>
+  <path d="M 320,245.5 H 716" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <text x="328" y="266" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">K8s API 控制資訊查詢目標</text>
+  <text x="328" y="285" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">PV: pvc-3112fe21-... → volumeAttributes.subvolumePath</text>
+  <text x="328" y="303" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">rook-ceph-mon-endpoints (10.28.93.135/.168/.114:6789)</text>
+  <text x="328" y="321" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">Secret: rook-csi-cephfs-node → csi-cephfs-node.1 (aes)</text>
+  <rect x="744" y="244" width="408" height="96" rx="6" fill="#F8F1F7" stroke="#77216F" stroke-width="1.2"/>
+  <text x="758" y="268" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="start">FSID 與動態 PV 對應關係</text>
+  <text x="758" y="287" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">FSID: 21ff1d6f-709f-466e-82d4-3e4460ebb5b8</text>
+  <text x="758" y="305" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">PV 只是指標 → 真實資料在 /volumes/csi/csi-vol-624e4a00-...</text>
+  <text x="758" y="323" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="start">csi-cephfs-node.1@&lt;FSID&gt;.myfs=&lt;subvolumePath&gt;</text>
+  <!-- right middle cards -->
+  <rect x="316" y="374" width="248" height="156" rx="6" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.6"/>
+  <path d="M 320,375.5 H 560" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <text x="440.0" y="422.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="middle">Ceph MON (lxdbr0 :6789)</text>
+  <text x="440.0" y="442.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#0066CC" text-anchor="middle">10.28.93.135 / .168 / .114</text>
+  <text x="440.0" y="464.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#333333" text-anchor="middle">③ 驗證 csi-cephfs-node.1</text>
+  <text x="440.0" y="482.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="middle">keyType: aes (40B · Kernel 6.8)</text>
+  <text x="440.0" y="500.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#0E8420" text-anchor="middle">TCP 6789 / 3300 直連通</text>
+  <rect x="596" y="374" width="248" height="156" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 600,375.5 H 840" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <text x="720.0" y="422.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="middle">Ceph MDS (myfs Active)</text>
+  <text x="720.0" y="442.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#77216F" text-anchor="middle">定位 subvolumePath 目錄樹</text>
+  <text x="720.0" y="464.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#333333" text-anchor="middle">myfs-a Active @ k8s-2</text>
+  <text x="720.0" y="482.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="middle">myfs-b Hot Standby @ k8s-1</text>
+  <text x="720.0" y="500.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="middle">控管 1.0G 目錄配額 (df -Th)</text>
+  <rect x="876" y="374" width="276" height="156" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 880,375.5 H 1148" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="886" y="382" width="108" height="16" rx="3" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="940.0" y="393.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">STAGE 4 掛載目標</text>
+  <text x="888" y="416" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="start">CephFS Subvolume (真實資料)</text>
+  <text x="888" y="434" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start">/volumes/csi/csi-vol-624e4a00-...</text>
+  <text x="888" y="458" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#333333" text-anchor="start">• hello-rookceph.txt (階段 3)</text>
+  <text x="888" y="478" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#333333" text-anchor="start">• app-time.txt (瀏覽器寫入)</text>
+  <text x="888" y="498" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="start">• from-juju-vm.txt (雙向新增)</text>
+  <text x="888" y="517" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="600" fill="#C74415" text-anchor="start">與 K8s Pod /data 即時雙向同步</text>
+  <!-- 6 OSDs (verified against real node mapping) -->
+  <rect x="324" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <path d="M 328,619.5 H 438" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="383.0" y="650.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="middle">osd-1a</text>
+  <text x="383.0" y="665.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="middle">OSD 1 · 6GB</text>
+  <rect x="450" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <path d="M 454,619.5 H 564" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="509.0" y="650.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="middle">osd-1b</text>
+  <text x="509.0" y="665.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="middle">OSD 4 · 6GB</text>
+  <rect x="612" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <path d="M 616,619.5 H 726" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="671.0" y="650.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="middle">osd-2a</text>
+  <text x="671.0" y="665.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="middle">OSD 0 · 6GB</text>
+  <rect x="738" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <path d="M 742,619.5 H 852" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="797.0" y="650.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="middle">osd-2b</text>
+  <text x="797.0" y="665.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="middle">OSD 2 · 6GB</text>
+  <rect x="900" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <path d="M 904,619.5 H 1014" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="959.0" y="650.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="middle">osd-3a</text>
+  <text x="959.0" y="665.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="middle">OSD 3 · 6GB</text>
+  <rect x="1026" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <path d="M 1030,619.5 H 1140" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="1085.0" y="650.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="middle">osd-3b</text>
+  <text x="1085.0" y="665.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="middle">OSD 5 · 6GB</text>
+  <!-- bottom-left checkpoint -->
+  <text x="46" y="628" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#0E8420" text-anchor="start">外部 CephFS 直連驗證完成</text>
+  <text x="46" y="649" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">• 新版 mount.ceph 0.044s 掛載</text>
+  <text x="46" y="667" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">• 雙向寫入 from-juju-vm.txt</text>
+  <text x="46" y="685" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">• 卸載→snap-stage4→重掛查驗</text>
+  <!-- legend -->
+  <text x="48" y="746" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="735" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="170" y="746" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">階段 4 焦點：Juju 客端與目標 Subvolume</text>
+  <line x1="412" y1="742" x2="432" y2="742" stroke="#77216F" stroke-width="2"/>
+  <text x="438" y="746" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">① 反查路徑與 aes 金鑰</text>
+  <line x1="586" y1="742" x2="606" y2="742" stroke="#0066CC" stroke-width="2"/>
+  <text x="612" y="746" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">②③ 新版 mount.ceph (0.044s)</text>
+  <line x1="794" y1="742" x2="814" y2="742" stroke="#0E8420" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="820" y="746" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">④ 雙向讀寫 /mnt/app-pv 檔案</text>
+</svg>

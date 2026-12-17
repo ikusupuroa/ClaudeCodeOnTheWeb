@@ -1,0 +1,75 @@
+# ==============================================================================
+# 01-cluster.yaml — Rook CephCluster 宣告檔
+# 來源核對：Rook 官方最新文件 (CRDs/Cluster/host-cluster, CRDs/Cluster/network-providers)
+# 說明：
+#   - 部署 3 個 Ceph Monitor (mon.count: 3)，不允許同一節點重複放置
+#   - 啟用 Ceph Dashboard (dashboard.enabled: true)
+#   - 使用 /var/lib/rook 作為宿主機持久化中繼目錄 (dataDirHostPath)
+#   - 啟用雙網路分離 (provider: host)：
+#       * public (10.28.93.0/24 / lxdbr0)：Mon、Client、CSI 與階段 4 CephFS 掛載流量
+#       * cluster (10.99.0.0/24 / rookceph-lab-cn)：OSD 資料複寫與同步流量
+#   - 自動納入所有 Kubernetes 節點與未格式化裸磁碟建立 OSD
+# ==============================================================================
+apiVersion: ceph.rook.io/v1
+kind: CephCluster
+metadata:
+  name: rook-ceph
+  namespace: rook-ceph
+spec:
+  cephVersion:
+    # 參考 Rook latest-release 官方文件指定之 Ceph 映像檔版本
+    image: quay.io/ceph/ceph:v20.2.4
+    allowUnsupported: false
+  security:
+    cephx:
+      csi:
+        # Ubuntu 24.04 核心為 6.8（低於 7.0），需維持 aes 金鑰格式供 CSI 核心掛載
+        keyType: aes
+  dataDirHostPath: /var/lib/rook
+  network:
+    provider: host
+    addressRanges:
+      public:
+        - "10.28.93.0/24"
+      cluster:
+        - "10.99.0.0/24"
+  mon:
+    count: 3
+    allowMultiplePerNode: false
+  mgr:
+    count: 2
+    allowMultiplePerNode: false
+  dashboard:
+    enabled: true
+    ssl: true
+  crashCollector:
+    disable: true
+  monitoring:
+    enabled: false
+    metricsDisabled: true
+  healthCheck:
+    muteHealthWarning:
+      # Ubuntu 24.04 核心為 6.8（低於 7.0），使用 aes CSI 金鑰時依 Rook 官方指引靜音 Ceph v20 提醒
+      AUTH_INSECURE_ROTATING_SERVICE_KEY_TYPE:
+        policy: mute
+      AUTH_INSECURE_CLIENT_KEY_TYPE:
+        policy: mute
+      AUTH_INSECURE_KEYS_ALLOWED:
+        policy: mute
+      AUTH_INSECURE_KEYS_CREATABLE:
+        policy: mute
+  cephConfig:
+    global:
+      # 3GiB VM 實驗室低記憶體調校（單節點共跑 K8s + MON + 2 OSD，避免預設 4GiB 觸發 OOM）
+      bluefs_buffered_io: "false"
+      bdev_flock_retry: "20"
+      mon_data_avail_warn: "10"
+      mon_clock_drift_allowed: "0.15"
+      mon_memory_target: "268435456"
+      osd_memory_target: "939524096"
+      osd_memory_base: "268435456"
+      osd_memory_cache_min: "134217728"
+      mds_cache_memory_limit: "134217728"
+  storage:
+    useAllNodes: true
+    useAllDevices: true

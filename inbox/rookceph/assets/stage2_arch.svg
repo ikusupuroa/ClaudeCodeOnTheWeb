@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="auto" role="img" aria-labelledby="stage2-arch-title stage2-arch-desc">
+  <title id="stage2-arch-title">階段 2 架構圖：Rook-Ceph 部署、6 顆 6GB 裸碟與雙網路流量分離</title>
+  <desc id="stage2-arch-desc">在階段 1 骨架上於 btrfs-pool 掛載 6 顆 6GB 裸碟（rookceph-lab-osd-1a..3b），部署 Rook v1.21.1（keyType: aes, osd_memory_target=896MiB, FSID 21ff1d6f-709f-466e-82d4-3e4460ebb5b8）、3 MON、2 MGR、6 OSD（k8s-1: 1/4, k8s-2: 0/2, k8s-3: 3/5）、myfs 與 myfs-csi、rook-dashboard-pf :8443，並備份 7 份 YAML 至 ~/rookceph-stage2-backup/ 及建立 snap-stage2</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/></marker>
+  <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#111111"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+</defs>
+  <rect x="0" y="0" width="1200" height="800" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="800" fill="url(#dot-grid)"/>
+  <rect x="32" y="92" width="236" height="100" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="308" y="92" width="860" height="100" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <path d="M 316,92 H 1160" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="32" y="212" width="236" height="368" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="308" y="212" width="860" height="368" rx="8" fill="#F7F7F7" stroke="#E95420" stroke-width="1.2"/>
+  <path d="M 316,212 H 1160" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="32" y="600" width="236" height="124" rx="8" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2"/>
+  <rect x="308" y="600" width="860" height="124" rx="8" fill="#F7F7F7" stroke="#007B9E" stroke-width="1.2"/>
+  <path d="M 256,142 H 324" fill="none" stroke="#666666" stroke-width="1.4" marker-end="url(#arrow-muted)"/>
+  <path d="M 256,268 H 280 Q 288,268 288,260 V 140 Q 288,132 296,132 H 324" fill="none" stroke="#0066CC" stroke-width="1.5" stroke-linecap="round" marker-end="url(#arrow-info)" marker-start="url(#arrow-info)"/>
+  <path d="M 384,146 V 242" fill="none" stroke="#0066CC" stroke-width="1.6" marker-end="url(#arrow-info)"/>
+  <path d="M 520,182 V 242" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <path d="M 668,146 V 242" fill="none" stroke="#0066CC" stroke-width="1.6" marker-end="url(#arrow-info)"/>
+  <path d="M 804,182 V 242" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <path d="M 952,146 V 242" fill="none" stroke="#0066CC" stroke-width="1.6" marker-end="url(#arrow-info)"/>
+  <path d="M 1088,182 V 242" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <path d="M 452,492 V 472 H 1020 V 492" fill="none" stroke="#007B9E" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-cyan)" marker-start="url(#arrow-cyan)"/>
+  <path d="M 736,472 V 492" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <path d="M 308,444 H 256" fill="none" stroke="#77216F" stroke-width="1.7" stroke-dasharray="5,4" marker-end="url(#arrow-aub)"/>
+  <path d="M 388,634 V 556" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <path d="M 516,634 V 556" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <path d="M 672,634 V 556" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <path d="M 800,634 V 556" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <path d="M 956,634 V 556" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <path d="M 1084,634 V 556" fill="none" stroke="#007B9E" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <rect x="267.0" y="191.0" width="42" height="18" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="288.0" y="203.20" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#0066CC" text-anchor="middle">eth0</text>
+  <rect x="347.0" y="190.0" width="74" height="18" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="384.0" y="202.20" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#0066CC" text-anchor="middle">public_net</text>
+  <rect x="480.0" y="190.0" width="80" height="18" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="520.0" y="202.20" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#007B9E" text-anchor="middle">cluster_net</text>
+  <rect x="257.0" y="413.0" width="62" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="0.9"/>
+  <text x="288.0" y="425.20" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#77216F" text-anchor="middle">備份 7 YAML</text>
+  <rect x="610.0" y="463.0" width="252" height="18" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="0.9"/>
+  <text x="736.0" y="475.20" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#007B9E" text-anchor="middle">10.99.0.0/24 OSD 3 副本複寫與 Backfill 流量</text>
+  <rect x="46" y="97" width="148" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="120.0" y="108.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#767676" text-anchor="middle" letter-spacing="0.05em">LXD 宿主機 · 基礎設施</text>
+  <rect x="322" y="97" width="204" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="424.0" y="108.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#767676" text-anchor="middle" letter-spacing="0.05em">雙網路隔離層 · PROVIDER: HOST</text>
+  <rect x="46" y="217" width="184" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="138.0" y="228.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#767676" text-anchor="middle" letter-spacing="0.05em">K8S 外部 · 主控台與 DR 備份</text>
+  <rect x="322" y="217" width="584" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="614.0" y="228.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.05em">ROOK-CEPH (V1.21.1 · CEPH 20.2.4 · FSID: 21FF1D6F-709F-466E-82D4-3E4460EBB5B8)</text>
+  <rect x="46" y="605" width="164" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="128.0" y="616.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle" letter-spacing="0.05em">檢查點 · SNAP-STAGE2</text>
+  <rect x="322" y="605" width="540" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="592.0" y="616.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle" letter-spacing="0.05em">LXD 儲存池 · BTRFS-POOL（6 顆 6GB 獨立 BLOCK VOLUME · 合計 36GiB · 161MiB USED）</text>
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="80" x2="1168" y2="80" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL KUBERNETES 1.35  ·  PROGRESSIVE ARCHITECTURE  ·  STAGE 2 / 7</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 2：Rook-Ceph 部署、6 顆 6GB 裸碟與雙網路流量分離</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="start">掛載 36GB 裸碟並分步部署 Rook v1.21.1（keyType: aes / osd_memory_target=896MiB），啟用雙網分離並備份 7 份 YAML</text>
+  <rect x="788" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="802.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S1</text>
+  <rect x="822" y="20" width="28" height="20" rx="3" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="836.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">S2</text>
+  <rect x="856" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="870.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S3</text>
+  <rect x="890" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="904.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S4</text>
+  <rect x="924" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="938.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S5</text>
+  <rect x="958" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="972.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S6</text>
+  <rect x="992" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="1006.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle">S7</text>
+  <rect x="1032" y="20" width="136" height="20" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="1100.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="middle">✓ snap-stage2</text>
+  <text x="1168" y="58" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="end">HEALTH_OK  |  0.44% / 36GiB</text>
+  <rect x="44" y="118" width="212" height="64" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.2"/>
+  <text x="150.0" y="142.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="middle">LXD Host (btrfs-pool)</text>
+  <text x="150.0" y="158.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="500" fill="#666666" text-anchor="middle">4 VM (105G) + 6 OSD (36G)</text>
+  <text x="150.0" y="173.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#007B9E" text-anchor="middle">osd-1a..3b (block, 6GiB)</text>
+  <rect x="324" y="118" width="828" height="28" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.3"/>
+  <text x="336" y="136" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#0066CC" text-anchor="start">public_network: lxdbr0 (10.28.93.0/24)</text>
+  <text x="1140" y="135.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="end">承載：MON (3300/6789) · MGR/Dashboard · MDS · CSI · Dashboard PF</text>
+  <rect x="324" y="154" width="828" height="28" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.3"/>
+  <text x="336" y="172" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#007B9E" text-anchor="start">cluster_network: rookceph-lab-cn (10.99.0.0/24)</text>
+  <text x="1140" y="171.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="end">不對外純淨內網：專責 OSD 3 副本抄寫 / Backfill / Heartbeat</text>
+  <rect x="44" y="240" width="212" height="104" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.2"/>
+  <path d="M 45.5,245 V 339" stroke="#0066CC" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="54" y="248" width="136" height="16" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="122.0" y="259.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle">Juju VM · Dashboard PF</text>
+  <text x="56" y="280" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">rookceph-lab-juju</text>
+  <text x="56" y="297" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#0066CC" text-anchor="start">enp5s0: 10.28.93.233</text>
+  <rect x="54" y="308" width="192" height="28" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1"/>
+  <text x="150.0" y="325.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle">rook-dashboard-pf :8443</text>
+  <rect x="44" y="356" width="212" height="212" rx="6" fill="#F8F1F7" stroke="#77216F" stroke-width="1.2"/>
+  <path d="M 48,357.5 H 252" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="54" y="366" width="108" height="16" rx="3" fill="#FFFFFF" stroke="#77216F" stroke-width="1"/>
+  <text x="108.0" y="377.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#77216F" text-anchor="middle">階段 2 外部備份 (7)</text>
+  <text x="56" y="398" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#111111" text-anchor="start">~/rookceph-stage2-backup/</text>
+  <text x="56" y="418" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">1. rook-ceph-mon-endpoints</text>
+  <text x="56" y="435" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">2. ceph-csi-config</text>
+  <text x="56" y="452" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">3. rook-ceph-csi-config</text>
+  <text x="56" y="469" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="start">4. rook-ceph-mon (FSID)</text>
+  <text x="56" y="486" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">5. rook-ceph-admin-keyring</text>
+  <text x="56" y="503" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">6. dashboard-password</text>
+  <text x="56" y="520" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">7. rook-csi-cephfs-node</text>
+  <text x="56" y="550" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">存於 K8s 外：免隨叢集全毀遺失</text>
+  <rect x="324" y="242" width="256" height="326" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.3"/>
+  <rect x="324" y="242" width="256" height="36" rx="6" fill="#2C001E"/>
+  <rect x="324" y="268" width="256" height="10" fill="#2C001E"/>
+  <text x="334" y="263" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="start">rookceph-lab-k8s-1</text>
+  <text x="570" y="263" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#E0D2DC" text-anchor="end">.114 | .148</text>
+  <rect x="334" y="286" width="236" height="50" rx="5" fill="#FDF2EE" stroke="#E95420" stroke-width="1.6"/>
+  <path d="M 338,287.5 H 566" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <text x="452.0" y="308" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">Rook + Ceph-CSI Operator</text>
+  <text x="452.0" y="324" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="middle">keyType: aes · osd_mem=896MiB</text>
+  <rect x="334" y="344" width="236" height="50" rx="5" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.2"/>
+  <text x="452.0" y="366" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">MON b + MGR a (Active)</text>
+  <text x="452.0" y="382" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="middle">Dashboard HTTPS :8443</text>
+  <rect x="334" y="402" width="236" height="50" rx="5" fill="#F8F1F7" stroke="#77216F" stroke-width="1.2"/>
+  <text x="452.0" y="424" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">MDS myfs-b (Active · myfs-csi)</text>
+  <text x="452.0" y="440" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="middle">CephFS SubVolumeGroup: csi</text>
+  <rect x="334" y="492" width="114" height="64" rx="5" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2"/>
+  <text x="391.0" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#007B9E" text-anchor="middle">OSD 1</text>
+  <text x="391.0" y="538" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#333333" text-anchor="middle">BlueStore · 6GiB</text>
+  <rect x="456" y="492" width="114" height="64" rx="5" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2"/>
+  <text x="513.0" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#007B9E" text-anchor="middle">OSD 4</text>
+  <text x="513.0" y="538" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#333333" text-anchor="middle">BlueStore · 6GiB</text>
+  <rect x="608" y="242" width="256" height="326" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.3"/>
+  <rect x="608" y="242" width="256" height="36" rx="6" fill="#2C001E"/>
+  <rect x="608" y="268" width="256" height="10" fill="#2C001E"/>
+  <text x="618" y="263" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="start">rookceph-lab-k8s-2</text>
+  <text x="854" y="263" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#E0D2DC" text-anchor="end">.168 | .13</text>
+  <rect x="618" y="286" width="236" height="50" rx="5" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.2"/>
+  <text x="736.0" y="308" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">MON a (Leader)</text>
+  <text x="736.0" y="324" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="middle">Quorum Master · lxdbr0</text>
+  <rect x="618" y="344" width="236" height="50" rx="5" fill="#F8F1F7" stroke="#77216F" stroke-width="1.2"/>
+  <text x="736.0" y="366" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">MDS myfs-a (Standby-replay)</text>
+  <text x="736.0" y="382" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="middle">熱備援 Rank 0-s · myfs</text>
+  <rect x="618" y="402" width="236" height="50" rx="5" fill="#FDF2EE" stroke="#E95420" stroke-width="1.6"/>
+  <path d="M 622,403.5 H 850" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <text x="736.0" y="424" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">rook-ceph-tools (Toolbox)</text>
+  <text x="736.0" y="440" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="middle">ConfigMap / Secret (FSID)</text>
+  <rect x="618" y="492" width="114" height="64" rx="5" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2"/>
+  <text x="675.0" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#007B9E" text-anchor="middle">OSD 0</text>
+  <text x="675.0" y="538" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#333333" text-anchor="middle">BlueStore · 6GiB</text>
+  <rect x="740" y="492" width="114" height="64" rx="5" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2"/>
+  <text x="797.0" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#007B9E" text-anchor="middle">OSD 2</text>
+  <text x="797.0" y="538" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#333333" text-anchor="middle">BlueStore · 6GiB</text>
+  <rect x="892" y="242" width="256" height="326" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.3"/>
+  <rect x="892" y="242" width="256" height="36" rx="6" fill="#2C001E"/>
+  <rect x="892" y="268" width="256" height="10" fill="#2C001E"/>
+  <text x="902" y="263" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="start">rookceph-lab-k8s-3</text>
+  <text x="1138" y="263" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#E0D2DC" text-anchor="end">.135 | .38</text>
+  <rect x="902" y="286" width="236" height="50" rx="5" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.2"/>
+  <text x="1020.0" y="308" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">MON c + MGR b (Standby)</text>
+  <text x="1020.0" y="324" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="middle">Quorum 3 節點仲裁</text>
+  <rect x="902" y="344" width="236" height="50" rx="5" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <text x="1020.0" y="366" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">CSI NodePlugins (DaemonSet)</text>
+  <text x="1020.0" y="382" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="middle">cephfs + rbd (3 節點運行)</text>
+  <rect x="902" y="402" width="236" height="50" rx="5" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <text x="1020.0" y="424" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">CephConfig 低記憶體調校</text>
+  <text x="1020.0" y="440" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#666666" text-anchor="middle">mon=256M · mds=128M · no-Prom</text>
+  <rect x="902" y="492" width="114" height="64" rx="5" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2"/>
+  <text x="959.0" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#007B9E" text-anchor="middle">OSD 3</text>
+  <text x="959.0" y="538" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#333333" text-anchor="middle">BlueStore · 6GiB</text>
+  <rect x="1024" y="492" width="114" height="64" rx="5" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2"/>
+  <text x="1081.0" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#007B9E" text-anchor="middle">OSD 5</text>
+  <text x="1081.0" y="538" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#333333" text-anchor="middle">BlueStore · 6GiB</text>
+  <rect x="328" y="634" width="120" height="70" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.5"/>
+  <path d="M 332,635.5 H 444" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="388.0" y="662" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">osd-1a</text>
+  <text x="388.0" y="679" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="500" fill="#666666" text-anchor="middle">k8s-1 / sdb · 6GB</text>
+  <text x="388.0" y="694" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#007B9E" text-anchor="middle">ceph_bluestore</text>
+  <rect x="456" y="634" width="120" height="70" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.5"/>
+  <path d="M 460,635.5 H 572" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="516.0" y="662" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">osd-1b</text>
+  <text x="516.0" y="679" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="500" fill="#666666" text-anchor="middle">k8s-1 / sdc · 6GB</text>
+  <text x="516.0" y="694" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#007B9E" text-anchor="middle">ceph_bluestore</text>
+  <rect x="612" y="634" width="120" height="70" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.5"/>
+  <path d="M 616,635.5 H 728" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="672.0" y="662" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">osd-2a</text>
+  <text x="672.0" y="679" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="500" fill="#666666" text-anchor="middle">k8s-2 / sdb · 6GB</text>
+  <text x="672.0" y="694" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#007B9E" text-anchor="middle">ceph_bluestore</text>
+  <rect x="740" y="634" width="120" height="70" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.5"/>
+  <path d="M 744,635.5 H 856" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="800.0" y="662" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">osd-2b</text>
+  <text x="800.0" y="679" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="500" fill="#666666" text-anchor="middle">k8s-2 / sdc · 6GB</text>
+  <text x="800.0" y="694" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#007B9E" text-anchor="middle">ceph_bluestore</text>
+  <rect x="896" y="634" width="120" height="70" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.5"/>
+  <path d="M 900,635.5 H 1012" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="956.0" y="662" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">osd-3a</text>
+  <text x="956.0" y="679" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="500" fill="#666666" text-anchor="middle">k8s-3 / sdb · 6GB</text>
+  <text x="956.0" y="694" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#007B9E" text-anchor="middle">ceph_bluestore</text>
+  <rect x="1024" y="634" width="120" height="70" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.5"/>
+  <path d="M 1028,635.5 H 1140" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="1084.0" y="662" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">osd-3b</text>
+  <text x="1084.0" y="679" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="500" fill="#666666" text-anchor="middle">k8s-3 / sdc · 6GB</text>
+  <text x="1084.0" y="694" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#007B9E" text-anchor="middle">ceph_bluestore</text>
+  <text x="46" y="640" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0E8420" text-anchor="start">HEALTH_OK 雙資源快照</text>
+  <text x="46" y="662" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">• 4 台 VM + 6 顆 OSD 卷同步拍</text>
+  <text x="46" y="682" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">• 3 MON / 2 MGR / 6 OSD / myfs</text>
+  <text x="46" y="702" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">• 7 份 YAML 已備份至 Juju</text>
+  <rect x="32" y="742" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="48" y="766" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="755" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="170" y="766" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">核心元件 (Operator / Toolbox)</text>
+  <line x1="376" y1="762" x2="396" y2="762" stroke="#0066CC" stroke-width="2"/>
+  <text x="402" y="766" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">public_net: lxdbr0 (MON/MGR/CSI)</text>
+  <line x1="644" y1="762" x2="664" y2="762" stroke="#007B9E" stroke-width="2"/>
+  <text x="670" y="766" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">cluster_net: lab-cn (OSD 複寫)</text>
+  <line x1="904" y1="762" x2="924" y2="762" stroke="#77216F" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="930" y="766" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">7 份 YAML 外部備份至 Juju VM</text>
+</svg>

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="100%" height="auto" role="img" aria-labelledby="stage6-arch-title stage6-arch-desc">
+  <title id="stage6-arch-title">階段 6 架構圖：Commvault 11.44 All-in-One 與客戶 K8s / Rook-Ceph 備份 POC 架構</title>
+  <desc id="stage6-arch-desc">左側為單機部署之 Commvault 11.44 All-in-One 主機（整合 CommServe 控制排程、MediaAgent 與 Disk Library、以及同一角色的 Backup Gateway (K8s Access Node) 兼 File System Agent）；右側為客戶開發環境 Canonical K8s 1.35 與 Rook-Ceph 叢集（含 K8s API Server、rook-ceph Namespace、無狀態 App、有狀態 PostgreSQL Pod 與底層 CephFS / OSD 儲存），呈現控制與 YAML 備份、mount -t ceph 及 CSI Snapshot Worker 外送連線。</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+</defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1200" height="820" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="820" fill="url(#dot-grid)"/>
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="84" x2="1168" y2="84" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Zones (drawn before arrows and nodes) -->
+  <!-- Left Outer Boundary: Commvault 11.44 All-in-One Host -->
+  <rect x="32" y="96" width="388" height="656" rx="8" fill="#F8F1F7" stroke="#77216F" stroke-width="1.5"/>
+  <path d="M 40,96 H 412" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="102" width="332" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="214" y="114.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle" letter-spacing="0.04em">COMMVAULT 11.44 ALL-IN-ONE 主機（同一台機器）</text>
+
+  <!-- Right Outer Boundary: Customer Dev K8s + Rook-Ceph Cluster -->
+  <rect x="548" y="96" width="620" height="656" rx="8" fill="#F7F7F7" stroke="#E95420" stroke-width="1.5"/>
+  <path d="M 556,96 H 1160" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="564" y="102" width="340" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="734" y="114.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.04em">客戶開發環境 K8S 叢集（搭載 ROOK-CEPH V1.21.1）</text>
+  <rect x="920" y="102" width="232" height="18" rx="2" fill="#F8F1F7" stroke="#77216F" stroke-width="0.8"/>
+  <text x="1036" y="114.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">FSID: 21ff1d6f-709f-...-ebb5b8</text>
+
+  <!-- Inner Zone in Right: rook-ceph Namespace -->
+  <rect x="564" y="220" width="588" height="148" rx="8" fill="#FDF2EE" stroke="#E95420" stroke-width="1.2"/>
+  <rect x="576" y="225" width="320" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="736" y="236.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.04em">NAMESPACE: ROOK-CEPH（組態與憑證 · 驗收 4）</text>
+
+  <!-- Inner Zone in Right: Apps Namespace -->
+  <rect x="564" y="384" width="588" height="160" rx="8" fill="#FFFFFF" stroke="#77216F" stroke-width="1.2"/>
+  <rect x="576" y="389" width="332" height="16" rx="2" fill="#F8F1F7" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="742" y="400.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle" letter-spacing="0.04em">應用工作負載（WORKLOAD NAMESPACES · 驗收 2 &amp; 3）</text>
+
+  <!-- Inner Zone in Right: CephFS & OSD Storage -->
+  <rect x="564" y="560" width="588" height="176" rx="8" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2"/>
+  <rect x="576" y="565" width="348" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="750" y="576.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#007B9E" text-anchor="middle" letter-spacing="0.04em">底層儲存（CEPHFS MYFS + 6 × 6GB OSD · 驗收 1~4）</text>
+
+  <!-- Bottom Legend Bar -->
+  <rect x="32" y="764" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Connectors (drawn BEFORE node boxes) -->
+  <!-- 1. Command Center / CommServe <-> K8s API Server (YAML / Namespace backup & control) -->
+  <path d="M 404,164 H 564" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" marker-start="url(#arrow-info)" marker-end="url(#arrow-info)"/>
+  <rect x="424" y="138" width="120" height="36" rx="3" fill="#FFFFFF" stroke="#0066CC" stroke-width="0.9"/>
+  <text x="484" y="153" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="middle">控制與 YAML/NS 備份</text>
+  <text x="484" y="167" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="500" fill="#333333" text-anchor="middle">Command Center ↔ API</text>
+
+  <!-- 2. Backup Gateway (K8s Access Node) -> K8s API (SA Token & CSI Snapshot, bridges over y=416) -->
+  <path d="M 404,496 H 432 Q 440,496 440,488 V 424 a 8,8 0 0,0 0,-16 V 196 Q 440,188 448,188 H 564" fill="none" stroke="#0066CC" stroke-width="1.4" stroke-dasharray="4,3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-info)"/>
+  <rect x="426" y="274" width="116" height="34" rx="3" fill="#FFFFFF" stroke="#0066CC" stroke-width="0.9"/>
+  <text x="484" y="288" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#0066CC" text-anchor="middle">SA Token :6443</text>
+  <text x="484" y="301" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#333333" text-anchor="middle">探索與觸發 CSI 快照</text>
+
+  <!-- 3. CSI Snapshot Worker (Apps) -> MediaAgent (UC-2 & UC-3 offload) -->
+  <path d="M 564,416 H 404" fill="none" stroke="#E95420" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+  <rect x="422" y="394" width="124" height="36" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1"/>
+  <text x="484" y="409" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle">CSI Worker 外送</text>
+  <text x="484" y="423" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" fill="#C74415" text-anchor="middle">驗收 2 &amp; 驗收 3</text>
+
+  <!-- 4. Backup Gateway (K8s Access Node) -> Apps (kscripts Pre/Post Hook) -->
+  <path d="M 404,516 H 564" fill="none" stroke="#77216F" stroke-width="1.5" stroke-dasharray="4,3" stroke-linecap="round" marker-end="url(#arrow-aub)"/>
+  <rect x="424" y="498" width="120" height="34" rx="3" fill="#FFFFFF" stroke="#77216F" stroke-width="0.9"/>
+  <text x="484" y="512" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#77216F" text-anchor="middle">kscripts/ Hook</text>
+  <text x="484" y="525" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#333333" text-anchor="middle">Pre/Post 一致性</text>
+
+  <!-- 5. Backup Gateway (K8s Access Node) <-> CephFS Storage (mount -t ceph, UC-1) -->
+  <path d="M 404,648 H 564" fill="none" stroke="#007B9E" stroke-width="2" stroke-linecap="round" marker-start="url(#arrow-cyan)" marker-end="url(#arrow-cyan)"/>
+  <rect x="422" y="624" width="124" height="36" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="484" y="639" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#007B9E" text-anchor="middle">mount -t ceph</text>
+  <text x="484" y="653" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="600" fill="#007B9E" text-anchor="middle">CephFS 掛載 (驗收 1)</text>
+
+  <!-- Internal Left Host Vertical Connectors -->
+  <path d="M 226,252 V 276" fill="none" stroke="#77216F" stroke-width="1.5" stroke-linecap="round" marker-end="url(#arrow-aub)"/>
+  <path d="M 226,472 V 448" fill="none" stroke="#0E8420" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+
+  <!-- Internal Right K8s Vertical Connectors -->
+  <path d="M 858,200 V 220" fill="none" stroke="#0066CC" stroke-width="1.4" stroke-linecap="round" marker-start="url(#arrow-info)" marker-end="url(#arrow-info)"/>
+  <path d="M 716,528 V 560" fill="none" stroke="#007B9E" stroke-width="1.5" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+  <path d="M 1004,528 V 560" fill="none" stroke="#007B9E" stroke-width="1.5" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+
+  <!-- Header -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL K8S 1.35  ·  COMMVAULT 11.44 POC ARCHITECTURE  ·  STAGE 6 / 7</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 6：Commvault 11.44 All-in-One 與 Rook-Ceph 備份架構</text>
+  <text x="32" y="71" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="start">清楚區分 Commvault 單機（含同一角色 Backup Gateway / K8s Access Node）與客戶 K8s 叢集邊界，涵蓋 4 項驗收情境</text>
+
+  <!-- Stage Pills -->
+  <rect x="764" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="778" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S1</text>
+  <rect x="798" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="812" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S2</text>
+  <rect x="832" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="846" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S3</text>
+  <rect x="866" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="880" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S4</text>
+  <rect x="900" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="914" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S5</text>
+  <rect x="934" y="20" width="28" height="20" rx="3" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="948" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">S6</text>
+  <rect x="968" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="982" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S7</text>
+  <rect x="1008" y="20" width="160" height="20" rx="3" fill="#FFF8E1" stroke="#EFB700" stroke-width="1"/>
+  <text x="1088" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#8F6B00" text-anchor="middle">4 ACCEPTANCE CASES</text>
+
+  <!-- LEFT CARDS (Commvault 11.44 All-in-One: 3 unified components) -->
+  <!-- L1: CommServe -->
+  <rect x="48" y="132" width="356" height="120" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 52,133.5 H 400" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="142" width="128" height="16" rx="2" fill="#2C001E"/>
+  <text x="124" y="153" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">COMMSERVE · 控制排程</text>
+  <rect x="292" y="142" width="100" height="16" rx="2" fill="#F8F1F7" stroke="#77216F" stroke-width="0.9"/>
+  <text x="342" y="153" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#77216F" text-anchor="middle">Command Center</text>
+  <text x="60" y="178" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">CommServe（控制／排程中心）</text>
+  <text x="60" y="198" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 管理 Backup Plan、RPO 排程、FS Subclient 與 App Group</text>
+  <text x="60" y="216" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 透過 Command Center ↔ K8s API 執行 YAML/NS 備份與還原</text>
+  <text x="60" y="236" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#77216F" text-anchor="start">Job Control · Dedupe Policy · Restore Orchestration</text>
+
+  <!-- L2: MediaAgent (Focal Orange) -->
+  <rect x="48" y="276" width="356" height="172" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 52,277.5 H 400" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="286" width="144" height="16" rx="2" fill="#E95420"/>
+  <text x="132" y="297" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">MEDIAAGENT · 去重與儲存</text>
+  <rect x="280" y="286" width="112" height="16" rx="2" fill="#FFFFFF" stroke="#E95420" stroke-width="0.9"/>
+  <text x="336" y="297" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#C74415" text-anchor="middle">DISK LIBRARY</text>
+  <text x="60" y="322" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">MediaAgent（資料搬運／去重／Disk Library）</text>
+  <text x="60" y="344" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#C74415" text-anchor="start">• 接收 CSI Worker Pod (UC-2/3) 與 FS Agent (UC-1) 資料</text>
+  <text x="60" y="364" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 執行全域去重壓縮並寫入獨立 Disk Library</text>
+  <rect x="60" y="380" width="332" height="52" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="72" y="398" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ 故障域完全隔離於 K8s 與 Ceph OSD 之外</text>
+  <text x="72" y="414" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="500" fill="#333333" text-anchor="start">Offsite Disk Library · 存放 YAML + PV + CephFS 副本</text>
+  <text x="72" y="427" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="8.5" font-weight="500" fill="#666666" text-anchor="start">驗收 1~4 之單一統一備份保存目的地</text>
+
+  <!-- L3: Unified Backup Gateway (K8s Access Node) + FS Agent -->
+  <rect x="48" y="472" width="356" height="264" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.6"/>
+  <path d="M 52,473.5 H 400" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="482" width="212" height="16" rx="2" fill="#0066CC"/>
+  <text x="166" y="493" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">BACKUP GATEWAY (K8S ACCESS NODE)</text>
+  <rect x="284" y="482" width="108" height="16" rx="2" fill="#EBF8FC" stroke="#007B9E" stroke-width="0.9"/>
+  <text x="338" y="493" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#007B9E" text-anchor="middle">同一代理角色</text>
+  <text x="60" y="518" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">Backup Gateway (K8s Access Node)</text>
+  <text x="60" y="536" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#0066CC" text-anchor="start">K8s Access Node 即為 Backup Gateway，同時承擔兩大通道：</text>
+
+  <rect x="60" y="548" width="332" height="84" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="72" y="565" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#77216F" text-anchor="start">① K8s 備份閘道與 Hook 引擎（驗收 2 &amp; 3 &amp; 4）</text>
+  <text x="72" y="582" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#111111" text-anchor="start">路徑：/opt/commvault/Base/kscripts/</text>
+  <text x="72" y="598" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="400" fill="#333333" text-anchor="start">• SA Token 連線 K8s API，協調 CSI 快照與 Worker Pod</text>
+  <text x="72" y="614" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="400" fill="#333333" text-anchor="start">• 注入 &lt;ns&gt;.&lt;app&gt;.{prescript,postscript} (exit 0)</text>
+
+  <rect x="60" y="642" width="332" height="82" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="72" y="659" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#007B9E" text-anchor="start">② File System Agent + CephFS 掛載（驗收 1）</text>
+  <text x="72" y="676" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#111111" text-anchor="start">套件：ceph-common + Linux FS Agent</text>
+  <text x="72" y="692" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="400" fill="#333333" text-anchor="start">• mount -t ceph 掛載 myfs → 建立 FS Subclient 備份</text>
+  <text x="72" y="708" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="400" fill="#333333" text-anchor="start">• 測試誤刪後直接透過 FS Agent 還原至掛載點</text>
+
+  <!-- RIGHT CARDS (Customer Dev K8s + Rook-Ceph) -->
+  <!-- R1: K8s API Server -->
+  <rect x="564" y="132" width="588" height="68" rx="6" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 568,133.5 H 1148" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="576" y="142" width="128" height="16" rx="2" fill="#0066CC"/>
+  <text x="640" y="153" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">K8S API SERVER</text>
+  <text x="716" y="154" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">Canonical K8s 1.35 API Server + external-snapshotter</text>
+  <text x="576" y="180" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="500" fill="#0066CC" text-anchor="start">Auth: ServiceAccount Token (RBAC) · Port 6443 · lxdbr0 (10.28.93.0/24)</text>
+
+  <!-- R2: rook-ceph Namespace (4 compact cards in 2x2 grid) -->
+  <rect x="580" y="250" width="270" height="48" rx="5" fill="#FFFFFF" stroke="#E95420" stroke-width="1.2"/>
+  <text x="592" y="270" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#C74415" text-anchor="start">CephCluster / CephFilesystem</text>
+  <text x="592" y="286" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">3 MON / 2 MGR / myfs 雙網宣告 YAML</text>
+
+  <rect x="866" y="250" width="270" height="48" rx="5" fill="#FFFFFF" stroke="#E95420" stroke-width="1.2"/>
+  <text x="878" y="270" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#C74415" text-anchor="start">Secret: rook-ceph-mon</text>
+  <text x="878" y="286" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">原叢集 FSID 身分證與 CephX 金鑰</text>
+
+  <rect x="580" y="308" width="270" height="48" rx="5" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.2"/>
+  <text x="592" y="328" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0066CC" text-anchor="start">CM: rook-ceph-mon-endpoints</text>
+  <text x="592" y="344" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">鎖定 Mon a/b/c 原節點 IP 與目錄映射</text>
+
+  <rect x="866" y="308" width="270" height="48" rx="5" fill="#FFFFFF" stroke="#77216F" stroke-width="1.2"/>
+  <text x="878" y="328" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#77216F" text-anchor="start">CRDs / Operator / CSI Config</text>
+  <text x="878" y="344" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">還原需先就緒再成對注入 Secret + CM</text>
+
+  <!-- R3-A: Stateless App + VolumeSnapshotClass (UC-2) -->
+  <rect x="580" y="414" width="270" height="114" rx="6" fill="#F8F1F7" stroke="#77216F" stroke-width="1.3"/>
+  <rect x="592" y="422" width="116" height="16" rx="2" fill="#77216F"/>
+  <text x="650" y="433" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">驗收 2 · 無狀態 APP</text>
+  <text x="592" y="454" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="start">無狀態 App + VolumeSnapshotClass</text>
+  <text x="592" y="472" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="500" fill="#333333" text-anchor="start">• Deploy / Svc / ConfigMap / PVC</text>
+  <text x="592" y="488" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#0066CC" text-anchor="start">• VSC: csi-cephfsplugin-snapclass</text>
+  <text x="592" y="504" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#C74415" text-anchor="start">• 暫時 Worker Pod 讀取快照外送</text>
+
+  <!-- R3-B: Stateful PostgreSQL Pod (UC-3) -->
+  <rect x="866" y="414" width="270" height="114" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.5"/>
+  <rect x="878" y="422" width="128" height="16" rx="2" fill="#E95420"/>
+  <text x="942" y="433" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">驗收 3 · POSTGRESQL</text>
+  <text x="878" y="454" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="start">有狀態 PostgreSQL StatefulSet</text>
+  <text x="878" y="472" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#C74415" text-anchor="start">• PGDATA PV + Pre/Post Hook</text>
+  <text x="878" y="488" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#333333" text-anchor="start">• Pre: CHECKPOINT; pg_backup_start</text>
+  <text x="878" y="504" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#0E8420" text-anchor="start">• Post: pg_backup_stop → CSI 快照</text>
+
+  <!-- R4: Bottom CephFS / OSD Storage -->
+  <rect x="580" y="588" width="556" height="44" rx="5" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.2"/>
+  <text x="594" y="607" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#007B9E" text-anchor="start">CephFS: myfs (myfs-replicated + myfs-metadata)  ·  CSI Snapshot 引擎</text>
+  <text x="594" y="623" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">同時供 Backup Gateway mount -t ceph 掛載（驗收 1）與 K8s CSI 動態配置 / 快照 Clone（驗收 2 &amp; 3）</text>
+
+  <!-- 6 OSD Mini Cards -->
+  <rect x="580" y="644" width="84" height="44" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.1"/>
+  <text x="622" y="663" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.1</text>
+  <text x="622" y="678" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle">k8s-1 · 6G</text>
+
+  <rect x="674" y="644" width="84" height="44" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.1"/>
+  <text x="716" y="663" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.4</text>
+  <text x="716" y="678" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle">k8s-1 · 6G</text>
+
+  <rect x="768" y="644" width="84" height="44" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.1"/>
+  <text x="810" y="663" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.0</text>
+  <text x="810" y="678" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle">k8s-2 · 6G</text>
+
+  <rect x="862" y="644" width="84" height="44" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.1"/>
+  <text x="904" y="663" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.2</text>
+  <text x="904" y="678" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle">k8s-2 · 6G</text>
+
+  <rect x="956" y="644" width="84" height="44" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.1"/>
+  <text x="998" y="663" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.3</text>
+  <text x="998" y="678" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle">k8s-3 · 6G</text>
+
+  <rect x="1050" y="644" width="86" height="44" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.1"/>
+  <text x="1093" y="663" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.5</text>
+  <text x="1093" y="678" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle">k8s-3 · 6G</text>
+
+  <rect x="580" y="698" width="556" height="24" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="858" y="714" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#333333" text-anchor="middle">Node /var/lib/rook/mon-* 與 6 顆裸碟為原位持久化儲存（驗收 4 還原不備份裸碟，直接原盤認領）</text>
+
+  <!-- Legend Content -->
+  <text x="48" y="788" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="777" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="170" y="788" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">CommServe / Hook / App</text>
+  <rect x="348" y="777" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="370" y="788" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">MediaAgent / PG / rook-ceph</text>
+  <rect x="572" y="777" width="16" height="14" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.4"/>
+  <text x="594" y="788" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">Backup Gateway (K8s Access Node) / API</text>
+  <rect x="860" y="777" width="16" height="14" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.4"/>
+  <text x="882" y="788" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">CephFS / OSD</text>
+  <rect x="996" y="777" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="1018" y="788" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#0E8420" text-anchor="start">Disk Library 隔離</text>
+</svg>

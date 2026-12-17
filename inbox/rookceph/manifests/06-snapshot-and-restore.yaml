@@ -1,0 +1,61 @@
+# ==============================================================================
+# 06-snapshot-and-restore.yaml — CephFS PVC 快照建立、還原與驗證 Pod
+# 來源核對：Rook 官方最新文件 (Storage-Configuration/Ceph-CSI/ceph-csi-snapshot)
+# 說明：
+#   1. VolumeSnapshot app-pvc-snap：對 app-cephfs-pvc 建立快照
+#   2. PersistentVolumeClaim app-cephfs-pvc-restored：從快照還原出新的 1Gi PVC
+#   3. Pod app-restore-verifier：掛載還原後的 PVC，印出 /data/hello-rookceph.txt 內容
+# ==============================================================================
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: app-pvc-snap
+  namespace: default
+spec:
+  volumeSnapshotClassName: csi-cephfsplugin-snapclass
+  source:
+    persistentVolumeClaimName: app-cephfs-pvc
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-cephfs-pvc-restored
+  namespace: default
+spec:
+  storageClassName: rook-cephfs
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+  dataSource:
+    name: app-pvc-snap
+    kind: VolumeSnapshot
+    apiGroup: snapshot.storage.k8s.io
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-restore-verifier
+  namespace: default
+  labels:
+    app: app-restore-verifier
+spec:
+  restartPolicy: Never
+  containers:
+    - name: verifier
+      image: busybox:1.36
+      command:
+        - sh
+        - -c
+        - |
+          echo "=== Verifying restored CephFS PVC contents ==="
+          ls -la /data
+          cat /data/hello-rookceph.txt
+      volumeMounts:
+        - name: restored-data
+          mountPath: /data
+  volumes:
+    - name: restored-data
+      persistentVolumeClaim:
+        claimName: app-cephfs-pvc-restored

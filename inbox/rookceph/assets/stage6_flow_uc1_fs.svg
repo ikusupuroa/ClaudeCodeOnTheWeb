@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="100%" height="auto" role="img" aria-labelledby="stage6-uc1-title stage6-uc1-desc">
+  <title id="stage6-uc1-title">階段 6 驗收 1 流程圖：Backup Gateway (K8s Access Node) + CephFS + FS Agent</title>
+  <desc id="stage6-uc1-desc">呈現驗收情境 1 完整流程：於 Backup Gateway (K8s Access Node) 安裝 ceph-common 與 File System Agent、透過 mount -t ceph 掛載 CephFS 空間、於 Command Center 建立 FS Subclient、備份 CephFS 檔案至 MediaAgent Disk Library，最後保留原 CephFS 檔案不覆蓋，透過 FS Agent 將備份還原至指定還原目錄（或於 poc-restore-ns 掛載驗證 Pod）核對 sha256sum 與內容一致。</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+</defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1200" height="740" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="740" fill="url(#dot-grid)"/>
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="82" x2="1168" y2="82" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Zones (drawn before arrows and nodes) -->
+  <rect x="32" y="96" width="1136" height="272" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="44" y="101" width="368" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="228" y="112" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle" letter-spacing="0.04em">PHASE 1 · 掛載準備與 SUBCLIENT 納管（STEPS 01 → 03）</text>
+
+  <rect x="32" y="408" width="1136" height="268" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="44" y="413" width="408" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="248" y="424" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#E95420" text-anchor="middle" letter-spacing="0.04em">PHASE 2 · 備份外送、保留原檔與異地還原驗證（STEPS 04 → 06）</text>
+
+  <rect x="32" y="688" width="1136" height="38" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Connectors (drawn BEFORE nodes) -->
+  <path d="M 380,242 H 434" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-info)"/>
+  <path d="M 766,242 H 820" fill="none" stroke="#007B9E" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+  <path d="M 986,356 V 380 Q 986,388 978,388 H 222 Q 214,388 214,396 V 438" fill="none" stroke="#E95420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-orange)"/>
+  <path d="M 380,552 H 434" fill="none" stroke="#77216F" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-aub)"/>
+  <path d="M 766,552 H 820" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+
+  <!-- Connector Label Mask -->
+  <rect x="424" y="379" width="352" height="18" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="0.9"/>
+  <text x="600" y="391.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle">Subclient 就緒 → 備份寫入 Disk Library 並保留原檔執行異地還原</text>
+
+  <!-- Header -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH STAGE 6  ·  ACCEPTANCE UC-1 FLOW  ·  CEPHFS + FS AGENT</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">驗收 1 流程圖：Backup Gateway (K8s Access Node) + CephFS</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="start">於 Backup Gateway 掛載 myfs 備份，保留原 CephFS 檔案不覆蓋並還原至指定目錄（或於 poc-restore-ns 驗證 Pod）核對一致性</text>
+  <rect x="1032" y="20" width="136" height="20" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="1100" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#007B9E" text-anchor="middle">UC-1 · FS AGENT</text>
+
+  <!-- STEP 01 -->
+  <rect x="48" y="126" width="332" height="230" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 52,127.5 H 376" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="89" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 01</text>
+  <rect x="276" y="136" width="92" height="18" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="322" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle">+ 環境安裝</text>
+  <text x="60" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">安裝 ceph-common 與 FS Agent</text>
+  <text x="60" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="400" fill="#666666" text-anchor="start">Backup Gateway (K8s Access Node)</text>
+  <line x1="60" y1="204" x2="368" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="60" y="214" width="308" height="38" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="70" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="start">+ apt install -y ceph-common</text>
+  <text x="70" y="244" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">提供 mount.ceph 與核心 CephFS 用戶端支援</text>
+  <rect x="60" y="260" width="308" height="38" rx="4" fill="#EEF5FC" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="70" y="276" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">+ 部署 Commvault File System Agent</text>
+  <text x="70" y="290" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">啟用 Linux 檔案系統掃描、備份與還原代理</text>
+  <rect x="60" y="306" width="308" height="36" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="70" y="328" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">準備 CephX 金鑰與 MON endpoints (6789)</text>
+
+  <!-- STEP 02 -->
+  <rect x="434" y="126" width="332" height="230" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.4"/>
+  <path d="M 438,127.5 H 762" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <rect x="446" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="475" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 02</text>
+  <rect x="662" y="136" width="92" height="18" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="708" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#007B9E" text-anchor="middle">+ 掛載 CephFS</text>
+  <text x="446" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">mount -t ceph 掛載 CephFS 空間</text>
+  <text x="446" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="400" fill="#666666" text-anchor="start">掛載目標：myfs → /mnt/cv-cephfs-gw</text>
+  <line x1="446" y1="204" x2="754" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="446" y="214" width="308" height="44" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="456" y="231" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.6" font-weight="700" fill="#007B9E" text-anchor="start">mount -t ceph ... /mnt/cv-cephfs-gw</text>
+  <text x="456" y="247" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.3" font-weight="400" fill="#333333" text-anchor="start">-o mon_addr=...,secretfile=cv-csi-node.secret</text>
+  <rect x="446" y="266" width="308" height="36" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="456" y="288" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="start">• df -hT 確認型態為 ceph 且具備讀寫權限</text>
+  <rect x="446" y="310" width="308" height="32" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="456" y="330" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ 寫入測試檔並記錄基準 sha256sum</text>
+
+  <!-- STEP 03 -->
+  <rect x="820" y="126" width="332" height="230" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 824,127.5 H 1148" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="832" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="861" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 03</text>
+  <rect x="1040" y="136" width="100" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="1090" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">◈ 建立 Subclient</text>
+  <text x="832" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">Command Center 建立 FS Subclient</text>
+  <text x="832" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="400" fill="#666666" text-anchor="start">CommServe Web UI · Backup Set 設定</text>
+  <line x1="832" y1="204" x2="1140" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="832" y="214" width="308" height="38" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="842" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">+ Subclient: SC-BackupGW-CephFS</text>
+  <text x="842" y="244" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">Content 納管路徑：/mnt/cv-cephfs-gw</text>
+  <rect x="832" y="260" width="308" height="38" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="842" y="276" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">綁定 Storage Policy / Backup Plan</text>
+  <text x="842" y="290" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#666666" text-anchor="start">目標寫入 MediaAgent 本機 Disk Library</text>
+  <rect x="832" y="306" width="308" height="36" rx="4" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="842" y="328" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#333333" text-anchor="start">✓ 確認無排除規則遺漏子目錄或隱藏檔</text>
+
+  <!-- STEP 04 (FOCAL ORANGE) -->
+  <rect x="48" y="438" width="332" height="224" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 52,439.5 H 376" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="448" width="58" height="18" rx="3" fill="#E95420"/>
+  <text x="89" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 04</text>
+  <rect x="276" y="448" width="92" height="18" rx="3" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="322" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C74415" text-anchor="middle">▲ 備份寫入</text>
+  <text x="60" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">備份 CephFS 檔案至 Disk Library</text>
+  <text x="60" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="400" fill="#666666" text-anchor="start">Full / Incremental FS Backup Job</text>
+  <line x1="60" y1="516" x2="368" y2="516" stroke="#E95420" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="60" y="526" width="308" height="38" rx="4" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="70" y="542" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="start">• FS Agent 掃描 /mnt/cv-cephfs-gw 目錄</text>
+  <text x="70" y="556" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">讀取真實檔案資料流並送交 MediaAgent</text>
+  <rect x="60" y="572" width="308" height="38" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="70" y="588" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">• 去重壓縮寫入 Disk Library</text>
+  <text x="70" y="602" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#666666" text-anchor="start">資料正式離開 Rook-Ceph 叢集故障域</text>
+  <rect x="60" y="618" width="308" height="32" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="70" y="638" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ Job Status: Completed (0 errors)</text>
+
+  <!-- STEP 05 (PRESERVE SOURCE & PREPARE RESTORE TARGET) -->
+  <rect x="434" y="438" width="332" height="224" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.6"/>
+  <path d="M 438,439.5 H 762" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="446" y="448" width="58" height="18" rx="3" fill="#77216F"/>
+  <text x="475" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 05</text>
+  <rect x="650" y="448" width="104" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="702" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">◈ 保留原檔</text>
+  <text x="446" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">保留原檔並準備異地還原目標</text>
+  <text x="446" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#666666" text-anchor="start">Keep Source Intact · poc-restore-ns</text>
+  <line x1="446" y1="516" x2="754" y2="516" stroke="#77216F" stroke-opacity="0.25" stroke-width="1"/>
+  <rect x="446" y="526" width="308" height="44" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1.2"/>
+  <text x="456" y="544" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="start">✓ 原 CephFS / default 檔案維持不覆蓋</text>
+  <text x="456" y="560" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">不刪除 /mnt/cv-cephfs-gw，業務零中斷</text>
+  <rect x="446" y="578" width="308" height="32" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="456" y="598" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="600" fill="#333333" text-anchor="start">+ 指定還原目錄 /mnt/cv-cephfs-restore</text>
+  <rect x="446" y="618" width="308" height="32" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="456" y="638" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ 可於 poc-restore-ns 建 PVC 供驗證 Pod</text>
+
+  <!-- STEP 06 (RESTORE & VERIFY) -->
+  <rect x="820" y="438" width="332" height="224" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.6"/>
+  <path d="M 824,439.5 H 1148" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="832" y="448" width="58" height="18" rx="3" fill="#0E8420"/>
+  <text x="861" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 06</text>
+  <rect x="1040" y="448" width="100" height="18" rx="3" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="1090" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle">↺ 異地還原驗證</text>
+  <text x="832" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">FS Agent 還原至指定目錄驗證</text>
+  <text x="832" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#666666" text-anchor="start">Out-of-Place → /mnt/cv-cephfs-restore</text>
+  <line x1="832" y1="516" x2="1140" y2="516" stroke="#38B44A" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="832" y="526" width="308" height="38" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.2"/>
+  <text x="842" y="542" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">+ 還原至指定目錄 / poc-restore-ns</text>
+  <text x="842" y="556" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">不勾選覆寫，或由 poc-restore-ns Pod 掛載</text>
+  <rect x="832" y="572" width="308" height="38" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.2"/>
+  <text x="842" y="588" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">sha256sum 與檔案內容雙邊核對</text>
+  <text x="842" y="602" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">與備份前 100% 吻合、原 CephFS 未覆蓋</text>
+  <rect x="832" y="618" width="308" height="32" rx="4" fill="#FFFFFF" stroke="#0E8420" stroke-width="1.2"/>
+  <text x="986" y="638" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle">✓ 驗收 1 通過：原檔零覆蓋、還原一致</text>
+
+  <!-- Legend -->
+  <text x="48" y="711" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="700" width="16" height="14" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.4"/>
+  <text x="170" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">Backup Gateway 與 CephFS 掛載</text>
+  <rect x="380" y="700" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="402" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">焦點：備份寫入 Disk Library</text>
+  <rect x="596" y="700" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="618" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#77216F" text-anchor="start">保留原檔與指定還原目標</text>
+  <rect x="812" y="700" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="834" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#0E8420" text-anchor="start">↺ 異地目錄 / poc-restore-ns 驗證通過</text>
+</svg>

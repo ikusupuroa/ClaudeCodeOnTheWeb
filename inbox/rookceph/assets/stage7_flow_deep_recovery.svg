@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="100%" height="auto" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">階段 7 流程（下）：底層 MON / CephFS 重建與靜態 PV 救回資料</title>
+  <desc id="svg-desc">注入原 rook-ceph-mon Secret (21ff1d6f-...) 與 01-cluster.yaml，診斷 MON epoch 14 與 OSD epoch 38 落差後跨 3 節點重建 store.db 喚起 HEALTH_OK，再執行 ceph fs new --force 與 cephfs-data-scan 掃回檔案，最後套用 staticVolume 靜態 pv-cephfs-dr 讓 app-cephfs-demo-dr 轉 Running 讀出 3 份檔案</desc>
+  <defs>
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/></marker>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#111111"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+    <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+    <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+    <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="640" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="640" fill="url(#dot-grid)"/>
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL KUBERNETES 1.35  ·  STAGE 7 DISASTER RECOVERY FLOW  ·  PART 2 / 2</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 7 流程（下）：底層 MON / CephFS 重建與靜態 PV 救回資料</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">注入原 Secret (21ff1d6f-...) → 跨 3 節點重建 MON store.db → cephfs-data-scan → 靜態 PV 喚醒 App 讀回 3 檔</text>
+  <rect x="976" y="18" width="192" height="22" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="1072.0" y="32.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="middle">FLOW 2/2 · 步驟 E–F &amp;amp; 驗收</text>
+  <line x1="32" y1="82" x2="1168" y2="82" stroke="#D9D9D9" stroke-width="1"/>
+  <rect x="32" y="96" width="1136" height="208" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <path d="M 40,96 H 1160" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="102" width="456" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="276.0" y="114.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.04em">步驟 E 前半 · 注入原 FSID 與跨 3 節點 MON store.db 底層重建（步驟 7.1 – 7.2）</text>
+  <rect x="32" y="352" width="1136" height="212" rx="8" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2"/>
+  <path d="M 40,352 H 1160" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="358" width="292" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="194.0" y="370.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle" letter-spacing="0.04em">步驟 E 後半 / F · CEPHFS 修復、靜態 PV 與驗收</text>
+  <line x1="300" y1="210" x2="330" y2="210" stroke="#8F6B00" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+  <line x1="584" y1="210" x2="614" y2="210" stroke="#E95420" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+  <line x1="868" y1="210" x2="898" y2="210" stroke="#0E8420" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <path d="M 1026,288 V 320 Q 1026,328 1018,328 H 364 Q 356,328 356,336 V 386" fill="none" stroke="#77216F" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aub)"/>
+  <rect x="546.0" y="317" width="288" height="22" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="690" y="331.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">3 MON + 6 OSD 就緒 · 進入 CephFS 目錄樹救援</text>
+  <line x1="388" y1="468" x2="428" y2="468" stroke="#0066CC" stroke-width="1.8" marker-end="url(#arrow-info)"/>
+  <line x1="770" y1="468" x2="810" y2="468" stroke="#0E8420" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <rect x="48" y="132" width="252" height="156" rx="6" fill="#FFFFFF"/>
+  <rect x="48" y="132" width="252" height="156" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 52,133.5 H 296" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="144" width="124" height="18" rx="2" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="122.0" y="156.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 7.1 · 注入身分</text>
+  <text x="60" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">注入原 Secret 與 Cluster</text>
+  <text x="60" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 部署 Operator &amp; CSI 基礎</text>
+  <text x="60" y="222" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 先注入原 rook-ceph-mon.json</text>
+  <text x="60" y="242" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• 鎖定 FSID: 21ff1d6f-...</text>
+  <text x="60" y="262" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#C74415" text-anchor="start">• 再套用 01-cluster.yaml</text>
+  <rect x="332" y="132" width="252" height="156" rx="6" fill="#FFFFFF"/>
+  <rect x="332" y="132" width="252" height="156" rx="6" fill="#FFFDF5" stroke="#EFB700" stroke-width="1.4"/>
+  <path d="M 336,133.5 H 580" stroke="#EFB700" stroke-width="3" stroke-linecap="round"/>
+  <rect x="344" y="144" width="116" height="18" rx="2" fill="#FFF8E1" stroke="#EFB700" stroke-width="1"/>
+  <text x="402.0" y="156.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#8F6B00" text-anchor="middle">STEP 7.2a · 診斷</text>
+  <text x="344" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">新 MON e14 vs OSD e38</text>
+  <text x="344" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 新 MON 空白啟動僅 epoch 14</text>
+  <text x="344" y="222" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 6 顆舊 OSD 處於 epoch 38</text>
+  <text x="344" y="242" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• 0 up, 6 in / 0 pools / 6 slow</text>
+  <text x="344" y="262" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 停用 Operator &amp; Daemon 釋鎖</text>
+  <rect x="616" y="132" width="252" height="156" rx="6" fill="#FFFFFF"/>
+  <rect x="616" y="132" width="252" height="156" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 620,133.5 H 864" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="628" y="144" width="132" height="18" rx="2" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="694.0" y="156.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 7.2b · 重建 MON</text>
+  <text x="628" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">跨 3 節點重建 store.db</text>
+  <text x="628" y="202" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• 3 節點 ceph-objectstore-tool</text>
+  <text x="628" y="222" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 收集 6 顆 OSD 歷史 OSDMap</text>
+  <text x="628" y="242" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• ceph-monstore-tool rebuild</text>
+  <text x="628" y="262" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#C74415" text-anchor="start">• 單 MON 引導後擴回 3 MON</text>
+  <rect x="900" y="132" width="252" height="156" rx="6" fill="#FFFFFF"/>
+  <rect x="900" y="132" width="252" height="156" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.8"/>
+  <path d="M 904,133.5 H 1148" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="912" y="144" width="132" height="18" rx="2" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="978.0" y="156.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle">STEP 7.2c · 叢集健康</text>
+  <text x="912" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">3 MON + 6 OSD HEALTH_OK</text>
+  <text x="912" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 喚起 mgr-a &amp; osd-0..5</text>
+  <text x="912" y="222" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 3 MON (quorum a,d,e) 齊全</text>
+  <text x="912" y="242" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• 6 OSD up/in · 65 active+clean</text>
+  <text x="912" y="262" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#0E8420" text-anchor="start">• ID 21ff1d6f-... HEALTH_OK</text>
+  <rect x="48" y="388" width="340" height="160" rx="6" fill="#FFFFFF"/>
+  <rect x="48" y="388" width="340" height="160" rx="6" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 52,389.5 H 384" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="400" width="188" height="18" rx="2" fill="#FFFFFF" stroke="#77216F" stroke-width="1"/>
+  <text x="154.0" y="412.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle">STEP 7.3 · CEPHFS 目錄樹修復</text>
+  <text x="60" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">fs new --force &amp; cephfs-data-scan</text>
+  <text x="60" y="458" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• ceph fs new myfs ... --force 重掛非空池</text>
+  <text x="60" y="478" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• cephfs-journal-tool recover_dentries</text>
+  <text x="60" y="498" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• cephfs-data-scan (extents/inodes/links)</text>
+  <text x="60" y="518" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#77216F" text-anchor="start">• 救回 /lost+found 3 檔並歸位 subvolumePath</text>
+  <rect x="430" y="388" width="340" height="160" rx="6" fill="#FFFFFF"/>
+  <rect x="430" y="388" width="340" height="160" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 434,389.5 H 766" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="442" y="400" width="156" height="18" rx="2" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="520.0" y="412.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="middle">STEP 7.4 · 靜態 PV 綁定</text>
+  <text x="442" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">套用靜態 pv-cephfs-dr 解鎖 App</text>
+  <text x="442" y="458" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• 設 staticVolume: &quot;true&quot; + rootPath</text>
+  <text x="442" y="478" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 解掉動態 handle 的 getxattr ret=-61 錯</text>
+  <text x="442" y="498" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• 移除 controllerPublishSecretRef</text>
+  <text x="442" y="518" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#0066CC" text-anchor="start">• 等待中的 app-cephfs-pvc-dr 自動轉 Bound</text>
+  <rect x="812" y="388" width="340" height="160" rx="6" fill="#FFFFFF"/>
+  <rect x="812" y="388" width="340" height="160" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.8"/>
+  <path d="M 816,389.5 H 1148" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="824" y="400" width="212" height="18" rx="2" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="930.0" y="412.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle">STEP 7.4/F · 雙重驗收 &amp; SNAPSHOT</text>
+  <text x="824" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">App Running 讀出 3 檔 &amp; snap-stage5</text>
+  <text x="824" y="458" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• app-cephfs-demo-dr 自動轉 Running (:8080)</text>
+  <text x="824" y="478" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• DR Dashboard (:8443) 沿用 ID 21ff1d6f-...</text>
+  <text x="824" y="498" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• Pod &amp; Juju /mnt/app-pv 讀回 3 份檔案</text>
+  <text x="824" y="518" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#0E8420" text-anchor="start">✓ 建 snap-stage5 · time-recovery: 23m52s</text>
+  <rect x="32" y="580" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="48" y="604" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#666666" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="593" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="170" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">核心手術（Secret 注入 / MON 重建）</text>
+  <rect x="412" y="593" width="16" height="14" rx="3" fill="#FFF8E1" stroke="#EFB700" stroke-width="1.4"/>
+  <text x="434" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">Epoch 落差診斷（e14 vs e38）</text>
+  <rect x="640" y="593" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="662" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">CephFS 強制重掛與掃描</text>
+  <rect x="856" y="593" width="16" height="14" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.4"/>
+  <text x="878" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">staticVolume 靜態 PV</text>
+  <rect x="1036" y="593" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="1058" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">健康與資料讀回驗收</text>
+</svg>

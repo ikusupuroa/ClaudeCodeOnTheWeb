@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="100%" height="auto" role="img" aria-labelledby="stage8-flow1-title stage8-flow1-desc">
+  <title id="stage8-flow1-title">階段 8 流程（上）：Commvault 備份、Node 全毀換新與 NS 還原銜接</title>
+  <desc id="stage8-flow1-desc">步驟 1 由 Commvault 事前備份 rook-ceph NS 與 PV 清單；步驟 2 模擬舊 K8s Node 全毀但保留 6 顆存活 OSD 裸碟；步驟 3 重建空白新 K8s Node（/var/lib/rook 全空）並掛回 6 顆舊裸碟；步驟 4 透過 Commvault 還原 rook-ceph NS 憑證與 YAML；步驟 5 揭露關鍵差異：新 MON epoch 14 對比舊 OSD epoch 38，銜接後半段底層重建。</desc>
+  <defs>
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/>
+    </pattern>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/>
+    </marker>
+    <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/>
+    </marker>
+    <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/>
+    </marker>
+    <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1200" height="640" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="640" fill="url(#dot-grid)"/>
+  <rect x="0" y="0" width="1200" height="4" fill="#E95420"/>
+  <line x1="32" y1="84" x2="1168" y2="84" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Zones (drawn before arrows and nodes) -->
+  <rect x="32" y="96" width="1136" height="208" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <path d="M 40,96 H 1160" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="102" width="440" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="268" y="114.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle" letter-spacing="0.03em">前半段 A · COMMVAULT 備份、舊 NODE 全毀與空白新 NODE 接回裸碟</text>
+
+  <rect x="32" y="352" width="1136" height="212" rx="8" fill="#FDF2EE" stroke="#E95420" stroke-width="1.2"/>
+  <path d="M 40,352 H 1160" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="358" width="432" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="264" y="370.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.03em">前半段 B · COMMVAULT 還原 ROOK-CEPH NS 與關鍵 EPOCH 差異診斷</text>
+
+  <!-- Legend Strip -->
+  <rect x="32" y="580" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Orthogonal Connectors (drawn BEFORE node boxes) -->
+  <!-- Step 1 -> Step 2 -->
+  <line x1="388" y1="210" x2="426" y2="210" stroke="#C7162B" stroke-width="1.8" marker-end="url(#arrow-danger)"/>
+  <!-- Step 2 -> Step 3 -->
+  <line x1="770" y1="210" x2="808" y2="210" stroke="#007B9E" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+  <!-- Step 3 -> Step 4 (orthogonal two-bend elbow, clears Lower Zone eyebrow 48..480) -->
+  <path d="M 982,288 V 320 Q 982,328 974,328 H 528 Q 520,328 520,336 V 384" fill="none" stroke="#77216F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-aub)"/>
+  <rect x="610" y="317" width="292" height="22" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="756" y="331.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">空白新 Node 接回 6 顆舊裸碟 → 啟動 NS 還原</text>
+  <!-- Step 4 -> Step 5 -->
+  <line x1="568" y1="468" x2="628" y2="468" stroke="#E95420" stroke-width="2" marker-end="url(#arrow-orange)"/>
+
+  <!-- Header -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL K8S 1.35  ·  STAGE 8 COMMVAULT DR FLOW  ·  PART 1 / 2</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 8 流程（上）：Commvault 備份、Node 全毀換新與 NS 還原銜接</text>
+  <text x="32" y="71" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">事前備份 rook-ceph NS 與 PV 清單 → 舊 Node 全毀保留 6 裸碟 → 新建空白 Node 接回裸碟 → Commvault 還原 NS → 診斷 e14 vs e38</text>
+  <rect x="960" y="18" width="208" height="22" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="1064" y="32.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle">FLOW 1/2 · 步驟 1–5 銜接診斷</text>
+
+  <!-- STEP 1 -->
+  <rect x="48" y="132" width="340" height="156" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.5"/>
+  <path d="M 52,133.5 H 384" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="144" width="152" height="18" rx="2" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="136" y="156" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle">STEP 1 · 事前備份</text>
+  <text x="60" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">Commvault 備份 rook-ceph NS</text>
+  <text x="60" y="202" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="600" fill="#333333" text-anchor="start">• Secret: rook-ceph-mon (原 FSID)</text>
+  <text x="60" y="220" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="500" fill="#333333" text-anchor="start">• CM: rook-ceph-mon-endpoints</text>
+  <text x="60" y="238" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="500" fill="#333333" text-anchor="start">• CephCluster / CephFilesystem YAML</text>
+  <text x="60" y="258" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="start">• 另存 PV subvolumePath 清單至 Disk Lib</text>
+
+  <!-- STEP 2 -->
+  <rect x="430" y="132" width="340" height="156" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <rect x="442" y="144" width="156" height="18" rx="2" fill="#FFFFFF" stroke="#C7162B" stroke-width="1"/>
+  <text x="520" y="156" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C7162B" text-anchor="middle">STEP 2 · 災難模擬</text>
+  <text x="442" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#C7162B" text-anchor="start">模擬舊 K8s Node 全毀</text>
+  <text x="442" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.8" font-weight="500" fill="#333333" text-anchor="start">• 3 台舊 Node OS 損壞／停止運作</text>
+  <text x="442" y="220" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="600" fill="#C7162B" text-anchor="start">• 原 /var/lib/rook MON 資料全部遺失</text>
+  <text x="442" y="238" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.8" font-weight="500" fill="#333333" text-anchor="start">• 實體／虛擬層完整卸載並保留</text>
+  <text x="442" y="258" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.8" font-weight="700" fill="#0E8420" text-anchor="start">✓ 6 顆存活 OSD 裸碟（資料與簽章完好）</text>
+
+  <!-- STEP 3 -->
+  <rect x="812" y="132" width="340" height="156" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.5"/>
+  <path d="M 816,133.5 H 1148" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <rect x="824" y="144" width="160" height="18" rx="2" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="904" y="156" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#007B9E" text-anchor="middle">STEP 3 · 重建掛碟</text>
+  <text x="824" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">新建空白 Node 掛回 6 顆舊裸碟</text>
+  <text x="824" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.8" font-weight="400" fill="#333333" text-anchor="start">• 部署 3 台全新 K8s 1.35 Node</text>
+  <text x="824" y="220" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="600" fill="#C74415" text-anchor="start">• 初始 /var/lib/rook 完全空白</text>
+  <text x="824" y="238" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.8" font-weight="400" fill="#333333" text-anchor="start">• 接回 6 顆 ceph_bluestore 舊裸碟</text>
+  <text x="824" y="258" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#007B9E" text-anchor="start">• 刻有原 FSID: 21ff1d6f-709f-... (嚴禁洗碟)</text>
+
+  <!-- STEP 4 -->
+  <rect x="48" y="388" width="520" height="160" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.6"/>
+  <path d="M 52,389.5 H 564" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="400" width="212" height="18" rx="2" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="166" y="412" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">STEP 4 · COMMVAULT NS 還原</text>
+  <text x="60" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">透過 Commvault 還原 rook-ceph NS 憑證與 YAML 到新 K8s</text>
+  <text x="60" y="458" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 先就緒 Rook CRDs / Operator / CSI Driver（未有 Secret 前不觸動裸碟）</text>
+  <text x="60" y="478" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• Commvault Command Center + Access Node 還原 rook-ceph Namespace：</text>
+  <text x="60" y="498" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#77216F" text-anchor="start">  → rook-ceph-mon Secret + rook-ceph-mon-endpoints CM + CephCluster / FS YAML</text>
+  <text x="60" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.8" font-weight="600" fill="#0E8420" text-anchor="start">✓ 新叢集成功鎖定原 FSID (21ff1d6f-...) 與 CephX 金鑰，保護 OSD 不被重置</text>
+
+  <!-- STEP 5 (Focal Orange) -->
+  <rect x="632" y="388" width="520" height="160" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="2"/>
+  <path d="M 636,389.5 H 1148" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="644" y="400" width="232" height="18" rx="2" fill="#E95420"/>
+  <text x="760" y="412" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 5 · 關鍵差異診斷 (07 指南)</text>
+  <text x="644" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">出現 Epoch 鴻溝：新 MON epoch 14 vs 舊 OSD epoch 38</text>
+  <text x="644" y="458" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">• Commvault 僅還原 K8s API 層 YAML／Secret，無法還原 Node /var/lib/rook</text>
+  <text x="644" y="478" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="start">• 現象：新 MON 空白啟動僅 epoch 14，6 顆舊 OSD 處於 epoch 38 (0 up, 6 in)</text>
+  <text x="644" y="498" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">• OSD 拒絕向落後的空白 MON 註冊，myfs 與 PVC 尚無法掛載</text>
+  <text x="644" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#E95420" text-anchor="start">→ 立即轉入流程（下）：依 07 指南執行跨節點底層重建 MON &amp; CephFS</text>
+
+  <!-- Legend Content -->
+  <text x="48" y="604" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#666666" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="593" width="16" height="14" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.4"/>
+  <text x="170" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">Commvault 事前備份</text>
+  <rect x="332" y="593" width="16" height="14" rx="3" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="354" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">舊 K8s Node 全毀</text>
+  <rect x="504" y="593" width="16" height="14" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.4"/>
+  <text x="526" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">空白新 Node 接回 6 裸碟</text>
+  <rect x="712" y="593" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="734" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">Commvault NS 還原</text>
+  <rect x="892" y="593" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="914" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">焦點差異：MON e14 vs OSD e38</text>
+</svg>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="100%" height="auto" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">階段 7 流程（上）：全節點毀損模擬、App 失敗與未還原 Secret 反面教材</title>
+  <desc id="svg-desc">步驟 A 備份至 juju:~/rookceph-dr-backup/，步驟 B 關機舊 k8s-1..3 並卸載 6 顆 OSD，步驟 C/D 新建 k8s-dr-1..3 並捕捉 App Pending，接著實測未還原 Secret 產生新隨機 FSID 時 osd-prepare 主動跳過保護資料與清理重置</desc>
+  <defs>
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/></marker>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#111111"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+    <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+    <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+    <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="640" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="640" fill="url(#dot-grid)"/>
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL KUBERNETES 1.35  ·  STAGE 7 DISASTER RECOVERY FLOW  ·  PART 1 / 2</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 7 流程（上）：全節點毀損模擬、App 失敗與未還原 Secret 反面教材</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">外部備份 → 舊 k8s-1..3 關機卸碟（保留 snap-stage1..4）→ 重建 k8s-dr-1..3 捕捉 Pending → 誤用新 FSID 防呆與清理</text>
+  <rect x="976" y="18" width="192" height="22" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="1072.0" y="32.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">FLOW 1/2 · 步驟 A–D &amp;amp; 反面</text>
+  <line x1="32" y1="82" x2="1168" y2="82" stroke="#D9D9D9" stroke-width="1"/>
+  <rect x="32" y="96" width="1136" height="208" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <path d="M 40,96 H 1160" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="102" width="388" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="242.0" y="114.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="middle" letter-spacing="0.04em">前半段 · 外部備份、全毀模擬與 DR 叢集前置驗證（步驟 A – D）</text>
+  <rect x="32" y="352" width="1136" height="212" rx="8" fill="#FDF2EE" stroke="#E95420" stroke-width="1.2"/>
+  <path d="M 40,352 H 1160" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="358" width="276" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="186.0" y="370.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.04em">反面教材實測 · 未還原 SECRET 防呆與清理</text>
+  <line x1="300" y1="210" x2="330" y2="210" stroke="#C7162B" stroke-width="1.8" marker-end="url(#arrow-danger)"/>
+  <line x1="584" y1="210" x2="614" y2="210" stroke="#0066CC" stroke-width="1.8" marker-end="url(#arrow-info)"/>
+  <line x1="868" y1="210" x2="898" y2="210" stroke="#8F6B00" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+  <path d="M 1026,288 V 320 Q 1026,328 1018,328 H 364 Q 356,328 356,336 V 386" fill="none" stroke="#E95420" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-orange)"/>
+  <rect x="556.0" y="317" width="268" height="22" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1"/>
+  <text x="690" y="331.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#E95420" text-anchor="middle">故意跳過還原 Secret · 進入反面教材實測</text>
+  <line x1="388" y1="468" x2="428" y2="468" stroke="#0E8420" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <line x1="770" y1="468" x2="810" y2="468" stroke="#111111" stroke-width="1.8" marker-end="url(#arrow-ink)"/>
+  <rect x="48" y="132" width="252" height="156" rx="6" fill="#FFFFFF"/>
+  <rect x="48" y="132" width="252" height="156" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 52,133.5 H 296" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="144" width="124" height="18" rx="2" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="122.0" y="156.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="middle">STEP A · 外部備份</text>
+  <text x="60" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">備份至 juju 外部節點</text>
+  <text x="60" y="202" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">juju:~/rookceph-dr-backup/</text>
+  <text x="60" y="222" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• FSID 21ff1d6f-... &amp; 舊 UID</text>
+  <text x="60" y="242" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• rook-ceph-mon Secret JSON</text>
+  <text x="60" y="262" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 01..05.yaml &amp; subvolumePath</text>
+  <rect x="332" y="132" width="252" height="156" rx="6" fill="#FFFFFF"/>
+  <rect x="332" y="132" width="252" height="156" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.4"/>
+  <path d="M 336,133.5 H 580" stroke="#C7162B" stroke-width="3" stroke-linecap="round"/>
+  <rect x="344" y="144" width="124" height="18" rx="2" fill="#FFFFFF" stroke="#C7162B" stroke-width="1"/>
+  <text x="406.0" y="156.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C7162B" text-anchor="middle">STEP B · 模擬全毀</text>
+  <text x="344" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">舊機關機 &amp; 斷線捕捉</text>
+  <text x="344" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 舊 k8s-1..3 關機保 snap1..4</text>
+  <text x="344" y="222" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 卸載 6 顆 6GB OSD 裸碟</text>
+  <text x="344" y="242" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• /mnt/app-pv: No route/no mds</text>
+  <text x="344" y="262" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• umount -l 乾淨解除舊掛載</text>
+  <rect x="616" y="132" width="252" height="156" rx="6" fill="#FFFFFF"/>
+  <rect x="616" y="132" width="252" height="156" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.4"/>
+  <path d="M 620,133.5 H 864" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <rect x="628" y="144" width="124" height="18" rx="2" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="690.0" y="156.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">STEP C · 重建 DR 機</text>
+  <text x="628" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">建 k8s-dr 並掛回裸碟</text>
+  <text x="628" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• Juju k8s-dr 部署 K8s 1.35</text>
+  <text x="628" y="222" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• 新 UID: f3540444-...</text>
+  <text x="628" y="242" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 掛回 6 顆 6GB ceph_bluestore</text>
+  <text x="628" y="262" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#C7162B" text-anchor="start">• 僅 lsblk 唯讀（嚴禁格式化）</text>
+  <rect x="900" y="132" width="252" height="156" rx="6" fill="#FFFFFF"/>
+  <rect x="900" y="132" width="252" height="156" rx="6" fill="#FFFDF5" stroke="#EFB700" stroke-width="1.4"/>
+  <path d="M 904,133.5 H 1148" stroke="#EFB700" stroke-width="3" stroke-linecap="round"/>
+  <rect x="912" y="144" width="124" height="18" rx="2" fill="#FFF8E1" stroke="#EFB700" stroke-width="1"/>
+  <text x="974.0" y="156.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#8F6B00" text-anchor="middle">STEP D · 先建 APP</text>
+  <text x="912" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">刻意先建 App 測 Pending</text>
+  <text x="912" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 預建 app-cephfs-demo-dr</text>
+  <text x="912" y="222" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 綁定尚未存在的 pv-cephfs-dr</text>
+  <text x="912" y="242" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 捕捉 Pod 卡在 Pending 狀態</text>
+  <text x="912" y="262" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• FailedScheduling: not found</text>
+  <rect x="48" y="388" width="340" height="160" rx="6" fill="#FFFFFF"/>
+  <rect x="48" y="388" width="340" height="160" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 52,389.5 H 384" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="400" width="172" height="18" rx="2" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="146.0" y="412.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">反面教材 · 忘還原 SECRET</text>
+  <text x="60" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">未還原 Secret 直接建 Ceph</text>
+  <text x="60" y="458" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 直接部署 Operator + 01-cluster.yaml</text>
+  <text x="60" y="478" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• 產生隨機新 FSID: e6c8f6bb-...</text>
+  <text x="60" y="498" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 與 6 顆裸碟原刻 21ff1d6f-... 不符</text>
+  <text x="60" y="518" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#C74415" text-anchor="start">• 測試誤操作是否會毀損既有 OSD 資料</text>
+  <rect x="430" y="388" width="340" height="160" rx="6" fill="#FFFFFF"/>
+  <rect x="430" y="388" width="340" height="160" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.8"/>
+  <path d="M 434,389.5 H 766" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="442" y="400" width="172" height="18" rx="2" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="528.0" y="412.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle">防呆實證 · 保護既有資料</text>
+  <text x="442" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">osd-prepare 主動跳過不洗碟</text>
+  <text x="442" y="458" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 3 個 osd-prepare 偵測 ceph_bluestore</text>
+  <text x="442" y="478" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• skipping osd.X: different cluster</text>
+  <text x="442" y="498" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 主動保護既有 21ff1d6f-... 裸碟</text>
+  <text x="442" y="518" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#0E8420" text-anchor="start">• 0 顆新 OSD 建立（完全不洗掉資料）</text>
+  <rect x="812" y="388" width="340" height="160" rx="6" fill="#FFFFFF"/>
+  <rect x="812" y="388" width="340" height="160" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.4"/>
+  <rect x="824" y="400" width="172" height="18" rx="2" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="910.0" y="412.2" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#555555" text-anchor="middle">清理重置 · 準備標準 DR</text>
+  <text x="824" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">刪除錯誤叢集 &amp; 清空 /var/lib/rook</text>
+  <text x="824" y="458" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 解除 finalizer 刪除錯誤 rook-ceph</text>
+  <text x="824" y="478" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#555555" text-anchor="start">• sh -c 'rm -rf /var/lib/rook' 清空 3 節點</text>
+  <text x="824" y="498" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 唯讀確認 6 顆 6GB 裸碟簽章完整</text>
+  <text x="824" y="518" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#E95420" text-anchor="start">→ 接續流程（下）：注入原 Secret 還原</text>
+  <rect x="32" y="580" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="48" y="604" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#666666" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="593" width="16" height="14" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.4"/>
+  <text x="170" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">外部備份與新 DR 節點</text>
+  <rect x="360" y="593" width="16" height="14" rx="3" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.4"/>
+  <text x="382" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">災難關機與斷線捕捉</text>
+  <rect x="568" y="593" width="16" height="14" rx="3" fill="#FFF8E1" stroke="#EFB700" stroke-width="1.4"/>
+  <text x="590" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">先建 App Pending 實測</text>
+  <rect x="784" y="593" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="806" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">反面教材焦點（誤用 FSID）</text>
+  <rect x="1012" y="593" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="1034" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start">防呆保護（不洗資料）</text>
+</svg>

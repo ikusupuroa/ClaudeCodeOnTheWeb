@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="100%" height="auto" role="img" aria-labelledby="stage8-flow2-title stage8-flow2-desc">
+  <title id="stage8-flow2-title">階段 8 流程（下）：依 07 原理完成底層重建、靜態 PV 還原與驗收</title>
+  <desc id="stage8-flow2-desc">承接前半段 epoch 差異診斷：步驟 6 跨 3 新 Node 執行 ceph-objectstore-tool --op update-mon-db 與 ceph-monstore-tool rebuild 重建 MON store.db；步驟 7 喚起 3 MON + 6 OSD 達 HEALTH_OK；步驟 8 執行 ceph fs new --force 與 cephfs-data-scan 救回 myfs 目錄樹與 subvolumePath；步驟 9 依 Commvault 備份 PV 清單建立靜態 PV 並於 poc-restore-ns 還原 App Pod；步驟 10 驗證 Cluster ID (FSID) 沿用 21ff1d6f-709f-466e-82d4-3e4460ebb5b8 且資料完整救回。</desc>
+  <defs>
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/>
+    </pattern>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/>
+    </marker>
+    <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/>
+    </marker>
+    <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1200" height="640" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="640" fill="url(#dot-grid)"/>
+  <rect x="0" y="0" width="1200" height="4" fill="#E95420"/>
+  <line x1="32" y1="84" x2="1168" y2="84" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Zones (drawn before arrows and nodes) -->
+  <rect x="32" y="96" width="1136" height="208" rx="8" fill="#FDF2EE" stroke="#E95420" stroke-width="1.2"/>
+  <path d="M 40,96 H 1160" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="102" width="460" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="278" y="114.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.03em">後半段 A · 階段 07 底層重建 MON STORE.DB、HEALTH_OK 與 CEPHFS 目錄樹</text>
+
+  <rect x="32" y="352" width="1136" height="212" rx="8" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2"/>
+  <path d="M 40,352 H 1160" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="358" width="440" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="268" y="370.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle" letter-spacing="0.03em">後半段 B · 依 COMMVAULT PV 清單建立靜態 PV、POC-RESTORE-NS 還原與驗收</text>
+
+  <!-- Legend Strip -->
+  <rect x="32" y="580" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Orthogonal Connectors (drawn BEFORE node boxes) -->
+  <!-- Step 6 -> Step 7 -->
+  <line x1="388" y1="210" x2="426" y2="210" stroke="#0E8420" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <!-- Step 7 -> Step 8 -->
+  <line x1="770" y1="210" x2="808" y2="210" stroke="#77216F" stroke-width="1.8" marker-end="url(#arrow-aub)"/>
+  <!-- Step 8 -> Step 9 (orthogonal two-bend elbow, clears Lower Zone eyebrow 48..488) -->
+  <path d="M 982,288 V 320 Q 982,328 974,328 H 532 Q 524,328 524,336 V 384" fill="none" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-info)"/>
+  <rect x="596" y="317" width="324" height="22" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="758" y="331.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#0066CC" text-anchor="middle">myfs 與 subvolumePath 救回 → 掛回靜態 PV</text>
+  <!-- Step 9 -> Step 10 -->
+  <line x1="568" y1="468" x2="628" y2="468" stroke="#0E8420" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Header -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL K8S 1.35  ·  STAGE 8 COMMVAULT DR FLOW  ·  PART 2 / 2</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 8 流程（下）：依 07 原理完成底層重建與驗收</text>
+  <text x="32" y="71" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">重建 MON store.db → 喚起 3 MON + 6 OSD HEALTH_OK → cephfs-data-scan 救回 myfs → 靜態 PV 還原至 poc-restore-ns → 驗證 FSID 與資料</text>
+  <rect x="960" y="18" width="208" height="22" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="1064" y="32.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle">FLOW 2/2 · 步驟 6–10 底層驗收</text>
+
+  <!-- STEP 6 (Focal Orange) -->
+  <rect x="48" y="132" width="340" height="156" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 52,133.5 H 384" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="144" width="188" height="18" rx="2" fill="#E95420"/>
+  <text x="154" y="156" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 6 · 重建 MON STORE.DB</text>
+  <text x="60" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">跨 3 新 Node 重建 MON 資料庫</text>
+  <text x="60" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">• 停用 Rook Operator 與 Daemon 釋放鎖定</text>
+  <text x="60" y="220" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.6" font-weight="700" fill="#C74415" text-anchor="start">• ceph-objectstore-tool --op update-mon-db</text>
+  <text x="60" y="238" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#C74415" text-anchor="start">• ceph-monstore-tool rebuild (整合 6 OSD)</text>
+  <text x="60" y="258" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#333333" text-anchor="start">• 將重建後 store.db 注入新 MON 啟動</text>
+
+  <!-- STEP 7 -->
+  <rect x="430" y="132" width="340" height="156" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.6"/>
+  <path d="M 434,133.5 H 766" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="442" y="144" width="180" height="18" rx="2" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="532" y="156" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle">STEP 7 · 叢集 HEALTH_OK</text>
+  <text x="442" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">喚起 3 MON + 6 OSD HEALTH_OK</text>
+  <text x="442" y="202" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">• 單 MON 引導建立後擴回 3 MON Quorum</text>
+  <text x="442" y="220" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start">• 恢復 Operator 喚起 mgr 與 osd.0..5</text>
+  <text x="442" y="238" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">• 6 OSDs: 6 up, 6 in (active+clean)</text>
+  <text x="442" y="258" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0E8420" text-anchor="start">✓ Ceph 底層狀態恢復 HEALTH_OK</text>
+
+  <!-- STEP 8 (Focal 2: Purple) -->
+  <rect x="812" y="132" width="340" height="156" rx="6" fill="#F8F1F7" stroke="#77216F" stroke-width="1.6"/>
+  <path d="M 816,133.5 H 1148" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="824" y="144" width="192" height="18" rx="2" fill="#FFFFFF" stroke="#77216F" stroke-width="1"/>
+  <text x="920" y="156" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">STEP 8 · CEPHFS 目錄樹救援</text>
+  <text x="824" y="180" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="start">fs new --force &amp; data-scan</text>
+  <text x="824" y="202" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#77216F" text-anchor="start">• ceph fs new myfs ... --force 重掛非空池</text>
+  <text x="824" y="220" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="500" fill="#333333" text-anchor="start">• cephfs-journal-tool recover_dentries</text>
+  <text x="824" y="238" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#77216F" text-anchor="start">• cephfs-data-scan (scan_extents/inodes/links)</text>
+  <text x="824" y="258" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ 救回 myfs 目錄樹與 subvolumePath</text>
+
+  <!-- STEP 9 -->
+  <rect x="48" y="388" width="520" height="160" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.6"/>
+  <path d="M 52,389.5 H 564" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="400" width="228" height="18" rx="2" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="174" y="412" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle">STEP 9 · 靜態 PV &amp; POC-RESTORE-NS</text>
+  <text x="60" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">依 Commvault PV 清單建靜態 PV 並還原 App Pod</text>
+  <text x="60" y="458" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 查閱 Commvault 備份紀錄取得原 PVC 之 subvolumePath 路徑</text>
+  <text x="60" y="478" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0066CC" text-anchor="start">• 建立靜態 PV（staticVolume: &quot;true&quot; + rootPath 指向 subvolumePath）</text>
+  <text x="60" y="498" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 透過 Commvault 或 YAML 於還原專用 Namespace（poc-restore-ns）部署</text>
+  <text x="60" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.8" font-weight="700" fill="#0E8420" text-anchor="start">✓ PVC 自動綁定靜態 PV (Bound) → App Pod 掛載原資料啟動</text>
+
+  <!-- STEP 10 -->
+  <rect x="632" y="388" width="520" height="160" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.8"/>
+  <path d="M 636,389.5 H 1148" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="644" y="400" width="212" height="18" rx="2" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="750" y="412" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle">STEP 10 · 終極災難還原驗收</text>
+  <text x="644" y="436" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">驗證 FSID 沿用與既有資料 100% 完整救回</text>
+  <text x="644" y="458" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ Cluster ID (FSID): 21ff1d6f-709f-466e-82d4-3e4460ebb5b8 完整沿用</text>
+  <text x="644" y="478" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">✓ 新 K8s 叢集 3 MON + 6 OSD 穩定運作（0 顆裸碟被洗掉）</text>
+  <text x="644" y="498" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">✓ poc-restore-ns App Pod Running，成功讀出原 CephFS 既有資料</text>
+  <text x="644" y="520" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#C74415" text-anchor="start">★ 完成 Commvault + 07 底層重建之 K8s 全節點損壞終極 DR POC</text>
+
+  <!-- Legend Content -->
+  <text x="48" y="604" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#666666" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="593" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="170" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">MON store.db 底層重建</text>
+  <rect x="352" y="593" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="374" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">CephFS 強制重掛與 data-scan</text>
+  <rect x="596" y="593" width="16" height="14" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.4"/>
+  <text x="618" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">staticVolume 靜態 PV &amp; poc-restore-ns</text>
+  <rect x="888" y="593" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="910" y="604" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">HEALTH_OK 與 FSID / 資料驗收通過</text>
+</svg>

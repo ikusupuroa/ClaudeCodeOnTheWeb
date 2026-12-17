@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="100%" height="auto" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">階段 7 架構圖：全節點 OS 重建之終極災難還原（K8s Node 全毀、僅 6 顆硬碟存活）</title>
+  <desc id="svg-desc">舊 k8s-1..3 卸載裸碟並 STOPPED 保留 snap-stage1..4，由 Juju k8s-dr 重建新 k8s-dr-1..3 並掛回 6 顆存活裸碟，注入原 FSID 與 rook-ceph-mon Secret 搭配 ceph-monstore-tool 與 CephFS 修復救回資料</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/></marker>
+  <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#111111"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+  <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/></marker>
+</defs>
+  <rect x="0" y="0" width="1200" height="780" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="780" fill="url(#dot-grid)"/>
+  <!-- bg -->
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="80" x2="1168" y2="80" stroke="#D9D9D9" stroke-width="1"/>
+  <rect x="32" y="722" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <!-- zones -->
+  <rect x="32" y="92" width="244" height="100" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2" />
+  <rect x="46" y="97" width="138" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="115.0" y="107.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#767676" text-anchor="middle" letter-spacing="0.06em">LXD 宿主機 · 基礎設施</text>
+  <rect x="300" y="92" width="868" height="100" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2" />
+  <rect x="314" y="97" width="172" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="400.0" y="107.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#767676" text-anchor="middle" letter-spacing="0.06em">雙網路隔離層 · LXD BRIDGE</text>
+  <rect x="32" y="212" width="244" height="348" rx="8" fill="#FDF2EE" stroke="#E95420" stroke-width="1.2" />
+  <path d="M 40,212 H 268" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="46" y="217" width="166" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="129.0" y="227.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.06em">K8S 叢集外部 · 主控台 VM</text>
+  <rect x="300" y="212" width="868" height="348" rx="8" fill="#F7F7F7" stroke="#E95420" stroke-width="1.2" />
+  <path d="M 308,212 H 1160" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="314" y="217" width="432" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="530.0" y="227.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.06em">K8S 災難毀滅與重建接管流程（DISASTER RECOVERY TOPOLOGY）</text>
+  <rect x="300" y="584" width="868" height="120" rx="8" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2" />
+  <path d="M 308,584 H 1160" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="314" y="589" width="582" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="605.0" y="599.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle" letter-spacing="0.06em">LXD 儲存池 · BTRFS-POOL（6 顆 6GB 裸碟事前安全卸載，於災難中 100% 完好存活並掛回新節點）</text>
+  <rect x="32" y="584" width="244" height="120" rx="8" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2" />
+  <rect x="46" y="589" width="156" height="15" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="124.0" y="599.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle" letter-spacing="0.06em">檢查點 · SNAP-STAGE5</text>
+  <!-- arrows -->
+  <path d="M 264,142 H 316" fill="none" stroke="#666666" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-muted)" />
+  <path d="M 264,274 H 286 Q 290,274 290,270 V 132 Q 290,128 294,128 H 316" fill="none" stroke="#0066CC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-info)" marker-start="url(#arrow-info)"/>
+  <path d="M 590,182 V 320 H 446 V 330" fill="none" stroke="#0066CC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-info)" />
+  <path d="M 590,320 H 734 V 330" fill="none" stroke="#0066CC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-info)" />
+  <path d="M 590,320 H 1022 V 330" fill="none" stroke="#0066CC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-info)" />
+  <path d="M 510,485 H 528" fill="none" stroke="#E95420" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-orange)" />
+  <path d="M 734,485 H 752" fill="none" stroke="#007B9E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-cyan)" />
+  <path d="M 950,485 H 968" fill="none" stroke="#0E8420" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-green)" />
+  <path d="M 264,468 H 288 Q 294,468 294,462 V 424 Q 294,418 300,418 H 625 Q 631,418 631,424 V 432" fill="none" stroke="#E95420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-orange)" />
+  <path d="M 264,368 H 316" fill="none" stroke="#77216F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-aub)" />
+  <path d="M 383,618 V 542" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-green)" />
+  <path d="M 509,618 V 542" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-green)" />
+  <path d="M 671,618 V 542" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-green)" />
+  <path d="M 797,618 V 542" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-green)" />
+  <path d="M 959,618 V 542" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-green)" />
+  <path d="M 1085,618 V 542" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow-green)" />
+  <!-- labels -->
+  <rect x="270.0" y="191.0" width="40" height="18" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="290" y="203.4" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#0066CC" text-anchor="middle" >eth0</text>
+  <rect x="318.5" y="409.0" width="283" height="18" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="0.9"/>
+  <text x="460" y="421.23" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#C74415" text-anchor="middle" >注入原 FSID + rook-ceph-mon Secret + monstore 重建</text>
+  <rect x="270.0" y="341.0" width="40" height="18" rx="3" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.9"/>
+  <text x="290" y="353.4" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#77216F" text-anchor="middle" >重建</text>
+  <rect x="700.0" y="555.0" width="300" height="18" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="0.9"/>
+  <text x="850" y="567.4" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#0E8420" text-anchor="middle" >lxc storage volume attach 掛回新 K8s 並重新接管 OSD</text>
+  <!-- nodes -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL KUBERNETES 1.35  ·  PROGRESSIVE ARCHITECTURE  ·  STAGE 7 / 7</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="18.5" font-weight="700" fill="#111111" text-anchor="start" >階段 7：全節點 OS 重建之終極災難還原（K8s 全毀、6 顆裸碟存活）</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start" >卸載 6 顆 6GB 裸碟停用舊 k8s-1..3，由 Juju k8s-dr 沿用 FSID 21ff1d6f-... 重建接管救回資料</text>
+  <rect x="788" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="802.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle" >S1</text>
+  <rect x="822" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="836.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle" >S2</text>
+  <rect x="856" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="870.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle" >S3</text>
+  <rect x="890" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="904.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle" >S4</text>
+  <rect x="924" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="938.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle" >S5</text>
+  <rect x="958" y="20" width="28" height="20" rx="3" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="972.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="middle" >S6</text>
+  <rect x="992" y="20" width="28" height="20" rx="3" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="1006.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle" >S7</text>
+  <rect x="1032" y="20" width="136" height="20" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="1100.0" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0E8420" text-anchor="middle" >✓ snap-stage5</text>
+  <text x="1168" y="58" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="end" >前綴隔離：^rookceph-lab-  |  lxdbr0 禁止刪除</text>
+  <rect x="44" y="118" width="220" height="62" rx="6" fill="#FFFFFF"/>
+  <rect x="44" y="118" width="220" height="62" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.2" />
+  <text x="154.0" y="147.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#111111" text-anchor="middle" >LXD Host (btrfs-pool)</text>
+  <text x="154.0" y="162.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#666666" text-anchor="middle" >juju + 3 舊(STOPPED) + 3 DR + 6 OSD</text>
+  <rect x="316" y="118" width="836" height="28" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1.3"/>
+  <text x="328" y="136" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0066CC" text-anchor="start" >Public Network: lxdbr0 (10.28.93.0/24 · NAT 對外)</text>
+  <text x="1140" y="135.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="end" >承載：Juju SSH · K8s API · kubectl · Ceph public_network (MON/MGR/CSI)</text>
+  <rect x="316" y="154" width="836" height="28" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.3" />
+  <text x="328" y="172" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#007B9E" text-anchor="start" >Cluster Data Network: rookceph-lab-cn (10.99.0.0/24 · ipv4.nat=false)</text>
+  <text x="1140" y="171.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="end" >不對外內網：專責 OSD 複寫 / Backfill (cluster_network)</text>
+  <rect x="44" y="240" width="220" height="92" rx="6" fill="#FFFFFF"/>
+  <rect x="44" y="240" width="220" height="92" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.2" />
+  <path d="M 45.5,245 V 327" stroke="#E95420" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="54" y="248" width="120" height="16" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="114.0" y="259.15" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle" >Juju 3.6 Controller</text>
+  <text x="56" y="279" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >rookceph-lab-juju</text>
+  <text x="56" y="296" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#666666" text-anchor="start" >2 vCPU / 2GiB / 15GB Root</text>
+  <text x="56" y="312" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#333333" text-anchor="start" >eth0: lxdbr0 (10.28.93.x)</text>
+  <rect x="44" y="348" width="220" height="196" rx="6" fill="#FFFFFF"/>
+  <rect x="44" y="348" width="220" height="196" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.8" />
+  <path d="M 48,349.5 H 260" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="54" y="356" width="88" height="16" rx="3" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="98.0" y="367.15" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle" >STAGE 7 FOCAL</text>
+  <text x="56" y="387" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >災難備份中心 (DR Vault)</text>
+  <text x="56" y="404" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#666666" text-anchor="start" >~/rookceph-dr-backup/</text>
+  <text x="56" y="420" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#333333" text-anchor="start" >3 台舊 K8s 全毀後依然存活</text>
+  <text x="56" y="440" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="start" >✓ 原 FSID 身分證 (沿用)</text>
+  <text x="56" y="454" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8" font-weight="700" fill="#111111" text-anchor="start" >21ff1d6f-709f-466e-82d4-3e4460ebb5b8</text>
+  <text x="56" y="474" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="start" >✓ rook-ceph-mon Secret</text>
+  <text x="56" y="494" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="start" >✓ 01-cluster / 02-fs YAML</text>
+  <text x="56" y="514" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="start" >✓ 階段 3 subvolumePath 清冊</text>
+  <text x="56" y="534" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#E95420" text-anchor="start" >→ 注入新叢集讓 OSD 認主</text>
+  <rect x="316" y="242" width="260" height="68" rx="6" fill="#FFFFFF"/>
+  <rect x="316" y="242" width="260" height="68" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="446.0" y="274.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#C7162B" text-anchor="middle" >舊 k8s-1 [STOPPED · 離線保護]</text>
+  <text x="446.0" y="289.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#C7162B" text-anchor="middle" >卸載 OSD 後關機（保留 snap-stage1..4）</text>
+  <rect x="604" y="242" width="260" height="68" rx="6" fill="#FFFFFF"/>
+  <rect x="604" y="242" width="260" height="68" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="734.0" y="274.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#C7162B" text-anchor="middle" >舊 k8s-2 [STOPPED · 離線保護]</text>
+  <text x="734.0" y="289.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#C7162B" text-anchor="middle" >卸載 OSD 後關機（保留 snap-stage1..4）</text>
+  <rect x="892" y="242" width="260" height="68" rx="6" fill="#FFFFFF"/>
+  <rect x="892" y="242" width="260" height="68" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="1022.0" y="274.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#C7162B" text-anchor="middle" >舊 k8s-3 [STOPPED · 離線保護]</text>
+  <text x="1022.0" y="289.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#C7162B" text-anchor="middle" >卸載 OSD 後關機（保留 snap-stage1..4）</text>
+  <rect x="316" y="330" width="260" height="74" rx="6" fill="#FFFFFF"/>
+  <rect x="316" y="330" width="260" height="74" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.5" />
+  <path d="M 320,331.5 H 572" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <text x="446.0" y="354.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="middle" >新 rookceph-lab-k8s-dr-1 [k8s-dr]</text>
+  <text x="446.0" y="371.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#666666" text-anchor="middle" >2 vCPU / 3GiB / 30GB / K8s 1.35 + 2×6GB 裸碟</text>
+  <text x="446.0" y="388.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#0066CC" text-anchor="middle" >kube-system UID: f3540444-...</text>
+  <rect x="604" y="330" width="260" height="74" rx="6" fill="#FFFFFF"/>
+  <rect x="604" y="330" width="260" height="74" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.5" />
+  <path d="M 608,331.5 H 860" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <text x="734.0" y="354.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="middle" >新 rookceph-lab-k8s-dr-2 [k8s-dr]</text>
+  <text x="734.0" y="371.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#666666" text-anchor="middle" >2 vCPU / 3GiB / 30GB / K8s 1.35 + 2×6GB 裸碟</text>
+  <text x="734.0" y="388.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#0066CC" text-anchor="middle" >kube-system UID: f3540444-...</text>
+  <rect x="892" y="330" width="260" height="74" rx="6" fill="#FFFFFF"/>
+  <rect x="892" y="330" width="260" height="74" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.5" />
+  <path d="M 896,331.5 H 1148" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <text x="1022.0" y="354.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#111111" text-anchor="middle" >新 rookceph-lab-k8s-dr-3 [k8s-dr]</text>
+  <text x="1022.0" y="371.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#666666" text-anchor="middle" >2 vCPU / 3GiB / 30GB / K8s 1.35 + 2×6GB 裸碟</text>
+  <text x="1022.0" y="388.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#0066CC" text-anchor="middle" >kube-system UID: f3540444-...</text>
+  <rect x="316" y="432" width="194" height="110" rx="6" fill="#FFFFFF"/>
+  <rect x="316" y="432" width="194" height="110" rx="6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1.2" />
+  <text x="328" y="454" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start" >Step 1 · 部署基礎</text>
+  <text x="328" y="473" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start" >CRDs / Common / CSI</text>
+  <text x="328" y="491" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start" >Operator 待命 (k8s-dr)</text>
+  <text x="328" y="509" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start" >未還原 Secret 不洗碟</text>
+  <rect x="528" y="432" width="206" height="110" rx="6" fill="#FFFFFF"/>
+  <rect x="528" y="432" width="206" height="110" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.6" />
+  <path d="M 532,433.5 H 730" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <text x="540" y="454" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start" >Step 2 · 注入備份身分</text>
+  <text x="540" y="473" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start" >先注 rook-ceph-mon Secret</text>
+  <text x="540" y="491" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="start" >沿用 FSID: 21ff1d6f-...</text>
+  <text x="540" y="509" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start" >再套用 01-cluster.yaml</text>
+  <rect x="752" y="432" width="198" height="110" rx="6" fill="#FFFFFF"/>
+  <rect x="752" y="432" width="198" height="110" rx="6" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2" />
+  <path d="M 756,433.5 H 946" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <text x="764" y="454" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start" >Step 3 · 重建 MON &amp; FS</text>
+  <text x="764" y="473" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start" >monstore-tool rebuild</text>
+  <text x="764" y="491" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#007B9E" text-anchor="start" >fs --force + data-scan</text>
+  <text x="764" y="509" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#333333" text-anchor="start" >3 MON + 6 OSD HEALTH_OK</text>
+  <rect x="968" y="432" width="184" height="110" rx="6" fill="#FFFFFF"/>
+  <rect x="968" y="432" width="184" height="110" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.6" />
+  <path d="M 972,433.5 H 1148" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <text x="980" y="454" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start" >Step 4 · 靜態 PV 救回</text>
+  <text x="980" y="473" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#666666" text-anchor="start" >pv-cephfs-dr</text>
+  <text x="980" y="491" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#0E8420" text-anchor="start" >staticVolume + rootPath</text>
+  <text x="980" y="509" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start" >✓ 救回 3 份檔 (:8080)</text>
+  <rect x="324" y="618" width="118" height="68" rx="6" fill="#FFFFFF"/>
+  <rect x="324" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.6" />
+  <path d="M 328,619.5 H 438" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <text x="383.0" y="641.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="middle" >osd-1a (6GB)</text>
+  <text x="383.0" y="657.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="middle" >✓ osd.1 → k8s-dr-1</text>
+  <text x="383.0" y="672.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle" >ceph_bluestore</text>
+  <rect x="450" y="618" width="118" height="68" rx="6" fill="#FFFFFF"/>
+  <rect x="450" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.6" />
+  <path d="M 454,619.5 H 564" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <text x="509.0" y="641.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="middle" >osd-1b (6GB)</text>
+  <text x="509.0" y="657.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="middle" >✓ osd.4 → k8s-dr-1</text>
+  <text x="509.0" y="672.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle" >ceph_bluestore</text>
+  <rect x="612" y="618" width="118" height="68" rx="6" fill="#FFFFFF"/>
+  <rect x="612" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.6" />
+  <path d="M 616,619.5 H 726" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <text x="671.0" y="641.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="middle" >osd-2a (6GB)</text>
+  <text x="671.0" y="657.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="middle" >✓ osd.0 → k8s-dr-2</text>
+  <text x="671.0" y="672.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle" >ceph_bluestore</text>
+  <rect x="738" y="618" width="118" height="68" rx="6" fill="#FFFFFF"/>
+  <rect x="738" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.6" />
+  <path d="M 742,619.5 H 852" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <text x="797.0" y="641.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="middle" >osd-2b (6GB)</text>
+  <text x="797.0" y="657.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="middle" >✓ osd.2 → k8s-dr-2</text>
+  <text x="797.0" y="672.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle" >ceph_bluestore</text>
+  <rect x="900" y="618" width="118" height="68" rx="6" fill="#FFFFFF"/>
+  <rect x="900" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.6" />
+  <path d="M 904,619.5 H 1014" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <text x="959.0" y="641.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="middle" >osd-3a (6GB)</text>
+  <text x="959.0" y="657.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="middle" >✓ osd.3 → k8s-dr-3</text>
+  <text x="959.0" y="672.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle" >ceph_bluestore</text>
+  <rect x="1026" y="618" width="118" height="68" rx="6" fill="#FFFFFF"/>
+  <rect x="1026" y="618" width="118" height="68" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.6" />
+  <path d="M 1030,619.5 H 1140" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <text x="1085.0" y="641.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0E8420" text-anchor="middle" >osd-3b (6GB)</text>
+  <text x="1085.0" y="657.0" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="middle" >✓ osd.5 → k8s-dr-3</text>
+  <text x="1085.0" y="672.0" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="middle" >ceph_bluestore</text>
+  <text x="46" y="628" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="700" fill="#0E8420" text-anchor="start" >災難復原完成與最終檢查點</text>
+  <text x="46" y="650" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start" >• 6 顆裸碟 0 資料遺失接管完成</text>
+  <text x="46" y="668" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start" >• 救回 3 份階段 3/4 驗證檔</text>
+  <text x="46" y="686" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start" >• 叢集 HEALTH_OK 並建 snap-stage5</text>
+  <text x="48" y="746" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start" >圖例 LEGEND</text>
+  <rect x="148" y="735" width="16" height="14" rx="3" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="170" y="746" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start" >舊 k8s-1..3 停用保護 (snap-stage1..4)</text>
+  <rect x="407" y="735" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4" />
+  <text x="429" y="746" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start" >存活 6 顆裸碟與資料救回 (HEALTH_OK)</text>
+  <rect x="657" y="735" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4" />
+  <text x="679" y="746" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start" >Juju 重建新 K8s 與注入 FSID/Secret</text>
+  <line x1="907" y1="742" x2="927" y2="742" stroke="#77216F" stroke-width="2" />
+  <text x="933" y="746" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#333333" text-anchor="start" >Juju 重建 K8s 1.35 控制流</text>
+</svg>

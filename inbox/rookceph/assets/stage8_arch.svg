@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" width="100%" height="auto" role="img" aria-labelledby="stage8-arch-title stage8-arch-desc">
+  <title id="stage8-arch-title">階段 8 架構圖：Commvault POC — K8s 全節點損壞重建之終極災難還原</title>
+  <desc id="stage8-arch-desc">左側為 Commvault 11.44 All-in-One 主機（整合 CommServe、MediaAgent 與 Disk Library 存放 rook-ceph NS CR/Secret/ConfigMap 及 PV subvolumePath 清單，以及 Backup Gateway / K8s Access Node）；右側為客戶重建後的新 K8s 叢集，標示舊 Node 損壞、3 台新 Node（/var/lib/rook 全空）接回存活的 6 顆舊 OSD 裸碟（刻有原 FSID 21ff1d6f-709f-466e-82d4-3e4460ebb5b8），並透過 Commvault 還原 rook-ceph NS 結合階段 07 底層重建與靜態 PV 掛回至 poc-restore-ns。</desc>
+  <defs>
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/>
+    </pattern>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#666666"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/>
+    </marker>
+    <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/>
+    </marker>
+    <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/>
+    </marker>
+    <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1200" height="840" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="840" fill="url(#dot-grid)"/>
+  <rect x="0" y="0" width="1200" height="4" fill="#E95420"/>
+  <line x1="32" y1="84" x2="1168" y2="84" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Outer Zones (drawn before arrows and nodes) -->
+  <!-- Left Zone: Commvault 11.44 All-in-One Host -->
+  <rect x="32" y="96" width="388" height="676" rx="8" fill="#F8F1F7" stroke="#77216F" stroke-width="1.5"/>
+  <path d="M 40,96 H 412" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="102" width="340" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="218" y="114.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle" letter-spacing="0.04em">COMMVAULT 11.44 ALL-IN-ONE 主機（同一台機器）</text>
+
+  <!-- Right Zone: Rebuilt Customer K8s Cluster -->
+  <rect x="548" y="96" width="620" height="676" rx="8" fill="#F7F7F7" stroke="#2C001E" stroke-width="1.5"/>
+  <path d="M 556,96 H 1160" stroke="#2C001E" stroke-width="3" stroke-linecap="round"/>
+  <rect x="564" y="102" width="308" height="18" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="718" y="114.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#2C001E" text-anchor="middle" letter-spacing="0.03em">客戶重建後新 K8S 叢集（/var/lib/rook 全空）</text>
+  <rect x="884" y="102" width="268" height="18" rx="2" fill="#FDF2EE" stroke="#E95420" stroke-width="0.8"/>
+  <text x="1018" y="114.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#C74415" text-anchor="middle">FSID: 21ff1d6f-709f-466e-82d4-3e4460ebb5b8</text>
+
+  <!-- Inner Zone Right-1: Node Replacement + Survived 6 OSDs -->
+  <rect x="564" y="128" width="588" height="272" rx="8" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.2"/>
+  <rect x="576" y="134" width="436" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="794" y="145.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#007B9E" text-anchor="middle" letter-spacing="0.03em">節點替換（新 NODE /var/lib/rook 全空）接回存活 6 顆舊 OSD 裸碟</text>
+
+  <!-- Inner Zone Right-3: Commvault NS Restore + 07 Deep Rebuild -->
+  <rect x="564" y="412" width="588" height="176" rx="8" fill="#FDF2EE" stroke="#E95420" stroke-width="1.2"/>
+  <rect x="576" y="418" width="408" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="780" y="429.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.03em">NAMESPACE: ROOK-CEPH（COMMVAULT 還原 + 07 底層重建）</text>
+
+  <!-- Inner Zone Right-4: Static PV + poc-restore-ns -->
+  <rect x="564" y="600" width="588" height="156" rx="8" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.2"/>
+  <rect x="576" y="606" width="396" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="774" y="617.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#0E8420" text-anchor="middle" letter-spacing="0.03em">還原專用 NAMESPACE: POC-RESTORE-NS（靜態 PV 掛回）</text>
+
+  <!-- Bottom Legend Bar -->
+  <rect x="32" y="784" width="1136" height="40" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Connectors (drawn BEFORE node boxes) -->
+  <!-- Left internal vertical connectors -->
+  <path d="M 226,272 V 292" fill="none" stroke="#77216F" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-aub)"/>
+  <path d="M 226,496 V 520" fill="none" stroke="#E95420" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+
+  <!-- Right internal vertical connectors -->
+  <!-- Old nodes (damaged) -> New nodes (rescue raw disks) -->
+  <path d="M 668,212 V 236" fill="none" stroke="#C7162B" stroke-width="1.4" stroke-dasharray="4,3" stroke-linecap="round" marker-end="url(#arrow-danger)"/>
+  <path d="M 856,212 V 236" fill="none" stroke="#C7162B" stroke-width="1.4" stroke-dasharray="4,3" stroke-linecap="round" marker-end="url(#arrow-danger)"/>
+  <path d="M 1044,212 V 236" fill="none" stroke="#C7162B" stroke-width="1.4" stroke-dasharray="4,3" stroke-linecap="round" marker-end="url(#arrow-danger)"/>
+
+  <!-- Survived 6 OSDs -> 07 Deep Rebuild (monstore / cephfs-data-scan) -->
+  <path d="M 996,388 V 440" fill="none" stroke="#007B9E" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+
+  <!-- Commvault restored rook-ceph NS -> 07 Deep Rebuild -->
+  <path d="M 840,508 H 868" fill="none" stroke="#E95420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+
+  <!-- 07 Deep Rebuild -> Static PV / poc-restore-ns -->
+  <path d="M 996,572 V 632" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+  <!-- Static PV -> poc-restore-ns App Pod -->
+  <path d="M 840,688 H 868" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+
+  <!-- Cross-boundary Orthogonal Connectors (x=404 -> x=564) -->
+  <!-- 1. CommServe -> New K8s Nodes / API (orchestration) -->
+  <path d="M 404,256 H 580" fill="none" stroke="#77216F" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-aub)"/>
+  <rect x="420" y="234" width="128" height="36" rx="3" fill="#FFFFFF" stroke="#77216F" stroke-width="0.9"/>
+  <text x="484" y="249" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle">Restore 編排控制</text>
+  <text x="484" y="263" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.2" font-weight="500" fill="#333333" text-anchor="middle">Command Center → API</text>
+
+  <!-- 2. MediaAgent Disk Library -> Restored rook-ceph NS (CR/Secret/CM) -->
+  <path d="M 404,456 H 580" fill="none" stroke="#E95420" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-orange)"/>
+  <rect x="418" y="434" width="132" height="36" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1"/>
+  <text x="484" y="449" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle">還原 rook-ceph NS</text>
+  <text x="484" y="463" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.2" font-weight="600" fill="#C74415" text-anchor="middle">Secret / CM / CR YAML</text>
+
+  <!-- 3. Backup Gateway (K8s Access Node) -> New K8s API / rook-ceph NS (SA Token) -->
+  <path d="M 404,548 H 580" fill="none" stroke="#0066CC" stroke-width="1.6" stroke-dasharray="4,3" stroke-linecap="round" marker-end="url(#arrow-info)"/>
+  <rect x="420" y="526" width="128" height="36" rx="3" fill="#FFFFFF" stroke="#0066CC" stroke-width="0.9"/>
+  <text x="484" y="541" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#0066CC" text-anchor="middle">Access Node :6443</text>
+  <text x="484" y="555" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#333333" text-anchor="middle">寫入還原物件與驗證</text>
+
+  <!-- 4. Backup Gateway / Disk Library -> Static PV & poc-restore-ns (PV subvolumePath list) -->
+  <path d="M 404,688 H 580" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+  <rect x="418" y="666" width="132" height="36" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="484" y="681" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle">還原 App + PV 清單</text>
+  <text x="484" y="695" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.2" font-weight="600" fill="#0E8420" text-anchor="middle">subvolumePath → 靜態 PV</text>
+
+  <!-- Header -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH ON CANONICAL K8S 1.35  ·  COMMVAULT POC FULL-NODE REBUILD DR  ·  STAGE 8 / 8</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">階段 8 架構圖：Commvault POC — K8s 全節點損壞重建之終極災難還原</text>
+  <text x="32" y="71" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">Commvault 11.44 單機保存 rook-ceph NS 憑證與 PV 清單，結合階段 07 底層重建讓新 K8s 接管存活 6 顆 OSD 裸碟並還原至 poc-restore-ns</text>
+
+  <!-- Stage Pills -->
+  <rect x="772" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="786" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S5</text>
+  <rect x="806" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="820" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S6</text>
+  <rect x="840" y="20" width="28" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="854" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#77216F" text-anchor="middle">S7</text>
+  <rect x="874" y="20" width="28" height="20" rx="3" fill="#E95420" stroke="#E95420" stroke-width="1"/>
+  <text x="888" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">S8</text>
+  <rect x="914" y="20" width="254" height="20" rx="3" fill="#2C001E" stroke="#2C001E" stroke-width="1"/>
+  <text x="1041" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">COMMVAULT + 07 DEEP REBUILD DR</text>
+
+  <!-- LEFT HOST CARDS -->
+  <!-- L1: CommServe -->
+  <rect x="48" y="132" width="356" height="140" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 52,133.5 H 400" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="142" width="136" height="16" rx="2" fill="#2C001E"/>
+  <text x="128" y="153" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">COMMSERVE · 控制排程</text>
+  <rect x="284" y="142" width="108" height="16" rx="2" fill="#F8F1F7" stroke="#77216F" stroke-width="0.9"/>
+  <text x="338" y="153" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#77216F" text-anchor="middle">Command Center</text>
+  <text x="60" y="182" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">CommServe（還原控制與編排）</text>
+  <text x="60" y="206" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 管理 K8s App Group 備份紀錄與災難還原作業</text>
+  <text x="60" y="226" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="400" fill="#333333" text-anchor="start">• 指揮將備份之 NS CR / 憑證與清單推向新 K8s</text>
+  <text x="60" y="252" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#77216F" text-anchor="start">Restore Orchestration · Out-of-Place NS</text>
+
+  <!-- L2: MediaAgent + Disk Library (Focal Orange) -->
+  <rect x="48" y="292" width="356" height="204" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 52,293.5 H 400" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="302" width="160" height="16" rx="2" fill="#E95420"/>
+  <text x="140" y="313" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">MEDIAAGENT · DISK LIBRARY</text>
+  <rect x="284" y="302" width="108" height="16" rx="2" fill="#FFFFFF" stroke="#E95420" stroke-width="0.9"/>
+  <text x="338" y="313" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#C74415" text-anchor="middle">災難備份金庫</text>
+  <text x="60" y="336" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">MediaAgent + Disk Library（獨立故障域）</text>
+  <text x="60" y="356" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="600" fill="#C74415" text-anchor="start">Disk Library 完整保存以下災難還原關鍵資產：</text>
+  <rect x="60" y="366" width="332" height="72" rx="4" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="72" y="383" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#111111" text-anchor="start">✓ rook-ceph NS：Secret (rook-ceph-mon)</text>
+  <text x="72" y="399" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">✓ ConfigMap：rook-ceph-mon-endpoints</text>
+  <text x="72" y="415" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="600" fill="#333333" text-anchor="start">✓ CR YAML：CephCluster / CephFilesystem</text>
+  <text x="72" y="431" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="start">✓ PV 清單：subvolumePath 與 App YAML</text>
+  <rect x="60" y="446" width="332" height="40" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="72" y="463" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ 獨立於 K8s 叢集之外：全節點毀損後 100% 存活</text>
+  <text x="72" y="478" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="500" fill="#333333" text-anchor="start">取代階段 07 手動備份腳本，統一由 Commvault 保存</text>
+
+  <!-- L3: Backup Gateway (K8s Access Node) -->
+  <rect x="48" y="520" width="356" height="236" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.6"/>
+  <path d="M 52,521.5 H 400" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="530" width="212" height="16" rx="2" fill="#0066CC"/>
+  <text x="166" y="541" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">BACKUP GATEWAY (K8S ACCESS NODE)</text>
+  <rect x="284" y="530" width="108" height="16" rx="2" fill="#EEF5FC" stroke="#0066CC" stroke-width="0.9"/>
+  <text x="338" y="541" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#0066CC" text-anchor="middle">同一代理角色</text>
+  <text x="60" y="566" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">Backup Gateway (K8s Access Node)</text>
+  <text x="60" y="584" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#0066CC" text-anchor="start">對接重建後新 K8s API (:6443)，負責兩階段還原：</text>
+
+  <rect x="60" y="596" width="332" height="68" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="72" y="613" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#0066CC" text-anchor="start">① 還原 rook-ceph NS 身分與宣告</text>
+  <text x="72" y="629" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="400" fill="#333333" text-anchor="start">• 注入原 rook-ceph-mon Secret（鎖定原 FSID）</text>
+  <text x="72" y="645" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="400" fill="#333333" text-anchor="start">• 還原 mon-endpoints CM、CephCluster &amp; FS YAML</text>
+
+  <rect x="60" y="674" width="332" height="68" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="72" y="691" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="700" fill="#0E8420" text-anchor="start">② 輸出 PV 清單並還原至 poc-restore-ns</text>
+  <text x="72" y="707" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="400" fill="#333333" text-anchor="start">• 取得原動態 PV 之 subvolumePath 路徑清單</text>
+  <text x="72" y="723" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.2" font-weight="400" fill="#333333" text-anchor="start">• 將 App Deploy / PVC 還原至 poc-restore-ns 驗證</text>
+
+  <!-- RIGHT CLUSTER CARDS -->
+  <!-- Row 1: Old Damaged K8s Nodes (Red Dashed) -->
+  <rect x="580" y="160" width="176" height="52" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="668" y="182" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#C7162B" text-anchor="middle">舊 Node-1 [損壞全毀]</text>
+  <text x="668" y="199" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#C7162B" text-anchor="middle">OS 遺失 · 僅 2 裸碟存活</text>
+
+  <rect x="768" y="160" width="176" height="52" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="856" y="182" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#C7162B" text-anchor="middle">舊 Node-2 [損壞全毀]</text>
+  <text x="856" y="199" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#C7162B" text-anchor="middle">OS 遺失 · 僅 2 裸碟存活</text>
+
+  <rect x="956" y="160" width="176" height="52" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="1044" y="182" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11" font-weight="700" fill="#C7162B" text-anchor="middle">舊 Node-3 [損壞全毀]</text>
+  <text x="1044" y="199" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#C7162B" text-anchor="middle">OS 遺失 · 僅 2 裸碟存活</text>
+
+  <!-- Row 2: 3 Rebuilt K8s Nodes (/var/lib/rook empty) -->
+  <rect x="580" y="236" width="176" height="68" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.5"/>
+  <path d="M 584,237.5 H 752" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <text x="668" y="258" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="middle">新 K8s Node-1</text>
+  <text x="668" y="275" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="600" fill="#C74415" text-anchor="middle">/var/lib/rook 全空</text>
+  <text x="668" y="291" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#007B9E" text-anchor="middle">接回 osd.1 / osd.4 裸碟</text>
+
+  <rect x="768" y="236" width="176" height="68" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.5"/>
+  <path d="M 772,237.5 H 940" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <text x="856" y="258" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="middle">新 K8s Node-2</text>
+  <text x="856" y="275" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="600" fill="#C74415" text-anchor="middle">/var/lib/rook 全空</text>
+  <text x="856" y="291" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#007B9E" text-anchor="middle">接回 osd.0 / osd.2 裸碟</text>
+
+  <rect x="956" y="236" width="176" height="68" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.5"/>
+  <path d="M 960,237.5 H 1128" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <text x="1044" y="258" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="middle">新 K8s Node-3</text>
+  <text x="1044" y="275" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="600" fill="#C74415" text-anchor="middle">/var/lib/rook 全空</text>
+  <text x="1044" y="291" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#007B9E" text-anchor="middle">接回 osd.3 / osd.5 裸碟</text>
+
+  <!-- Survived 6 Old OSD Raw Disks Bar (under the 3 New Nodes) -->
+  <rect x="580" y="316" width="84" height="72" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <text x="622" y="335" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.1</text>
+  <text x="622" y="351" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8" font-weight="500" fill="#333333" text-anchor="middle">6GB BlueStore</text>
+  <text x="622" y="367" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="700" fill="#0E8420" text-anchor="middle">FSID 21ff..</text>
+  <text x="622" y="381" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="500" fill="#666666" text-anchor="middle">epoch 38</text>
+
+  <rect x="672" y="316" width="84" height="72" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <text x="714" y="335" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.4</text>
+  <text x="714" y="351" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8" font-weight="500" fill="#333333" text-anchor="middle">6GB BlueStore</text>
+  <text x="714" y="367" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="700" fill="#0E8420" text-anchor="middle">FSID 21ff..</text>
+  <text x="714" y="381" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="500" fill="#666666" text-anchor="middle">epoch 38</text>
+
+  <rect x="768" y="316" width="84" height="72" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <text x="810" y="335" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.0</text>
+  <text x="810" y="351" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8" font-weight="500" fill="#333333" text-anchor="middle">6GB BlueStore</text>
+  <text x="810" y="367" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="700" fill="#0E8420" text-anchor="middle">FSID 21ff..</text>
+  <text x="810" y="381" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="500" fill="#666666" text-anchor="middle">epoch 38</text>
+
+  <rect x="860" y="316" width="84" height="72" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <text x="902" y="335" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.2</text>
+  <text x="902" y="351" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8" font-weight="500" fill="#333333" text-anchor="middle">6GB BlueStore</text>
+  <text x="902" y="367" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="700" fill="#0E8420" text-anchor="middle">FSID 21ff..</text>
+  <text x="902" y="381" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="500" fill="#666666" text-anchor="middle">epoch 38</text>
+
+  <rect x="956" y="316" width="84" height="72" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <text x="998" y="335" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.3</text>
+  <text x="998" y="351" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8" font-weight="500" fill="#333333" text-anchor="middle">6GB BlueStore</text>
+  <text x="998" y="367" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="700" fill="#0E8420" text-anchor="middle">FSID 21ff..</text>
+  <text x="998" y="381" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="500" fill="#666666" text-anchor="middle">epoch 38</text>
+
+  <rect x="1048" y="316" width="84" height="72" rx="4" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.3"/>
+  <text x="1090" y="335" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#007B9E" text-anchor="middle">osd.5</text>
+  <text x="1090" y="351" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8" font-weight="500" fill="#333333" text-anchor="middle">6GB BlueStore</text>
+  <text x="1090" y="367" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="700" fill="#0E8420" text-anchor="middle">FSID 21ff..</text>
+  <text x="1090" y="381" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="7.8" font-weight="500" fill="#666666" text-anchor="middle">epoch 38</text>
+
+  <!-- Row 3: Commvault Restored rook-ceph NS + 07 Deep Rebuild -->
+  <!-- Left Card: Commvault Restored rook-ceph NS -->
+  <rect x="580" y="440" width="260" height="132" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 584,441.5 H 836" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="592" y="450" width="176" height="16" rx="2" fill="#F8F1F7" stroke="#77216F" stroke-width="0.8"/>
+  <text x="680" y="461" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.2" font-weight="700" fill="#77216F" text-anchor="middle">COMMVAULT 還原 ROOK-CEPH NS</text>
+  <text x="592" y="484" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start">還原憑證與叢集 CR YAML</text>
+  <text x="592" y="504" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="600" fill="#333333" text-anchor="start">• Secret: rook-ceph-mon</text>
+  <text x="592" y="520" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="600" fill="#333333" text-anchor="start">• CM: rook-ceph-mon-endpoints</text>
+  <text x="592" y="536" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="600" fill="#333333" text-anchor="start">• CephCluster / CephFilesystem</text>
+  <text x="592" y="556" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#C74415" text-anchor="start">差異：新 MON e14 vs 舊 OSD e38</text>
+
+  <!-- Right Card (Focal Orange): 07 Deep Rebuild Engine -->
+  <rect x="868" y="440" width="264" height="132" rx="6" fill="#FFFFFF" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 872,441.5 H 1128" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="880" y="450" width="160" height="16" rx="2" fill="#E95420"/>
+  <text x="960" y="461" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">STAGE 07 · 底層重建引擎</text>
+  <text x="880" y="484" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start">MON store.db &amp; CephFS 重建</text>
+  <text x="880" y="504" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.6" font-weight="600" fill="#C74415" text-anchor="start">• ceph-objectstore-tool (3 Node)</text>
+  <text x="880" y="520" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.6" font-weight="600" fill="#C74415" text-anchor="start">• ceph-monstore-tool rebuild</text>
+  <text x="880" y="536" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.6" font-weight="600" fill="#007B9E" text-anchor="start">• ceph fs new --force + data-scan</text>
+  <text x="880" y="556" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#0E8420" text-anchor="start">✓ 3 MON + 6 OSD 恢復 HEALTH_OK</text>
+
+  <!-- Row 4: Static PV + poc-restore-ns -->
+  <rect x="580" y="632" width="260" height="112" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 584,633.5 H 836" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="592" y="642" width="168" height="16" rx="2" fill="#EEF5FC" stroke="#0066CC" stroke-width="0.8"/>
+  <text x="676" y="653" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.2" font-weight="700" fill="#0066CC" text-anchor="middle">STATIC PV · 依清冊掛回</text>
+  <text x="592" y="676" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start">建立靜態 PV（CSI 掛載）</text>
+  <text x="592" y="696" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="600" fill="#333333" text-anchor="start">• staticVolume: &quot;true&quot;</text>
+  <text x="592" y="712" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="600" fill="#0066CC" text-anchor="start">• rootPath: /volumes/csi/...</text>
+  <text x="592" y="728" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#666666" text-anchor="start">對接 Commvault PV subvolumePath</text>
+
+  <rect x="868" y="632" width="264" height="112" rx="6" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.6"/>
+  <path d="M 872,633.5 H 1128" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="880" y="642" width="176" height="16" rx="2" fill="#E7F7E9" stroke="#38B44A" stroke-width="0.8"/>
+  <text x="968" y="653" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.2" font-weight="700" fill="#0E8420" text-anchor="middle">NS: POC-RESTORE-NS · 驗收</text>
+  <text x="880" y="676" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#111111" text-anchor="start">還原 App Pod 與資料驗收</text>
+  <text x="880" y="696" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#333333" text-anchor="start">• PVC Bound → App Pod Running</text>
+  <text x="880" y="712" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.4" font-weight="700" fill="#0E8420" text-anchor="start">• FSID: 21ff1d6f-709f-... 沿用</text>
+  <text x="880" y="728" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ CephFS 目錄與既有資料 100% 救回</text>
+
+  <!-- Legend Content -->
+  <text x="48" y="808" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#666666" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="797" width="16" height="14" rx="3" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="170" y="808" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">舊 Node 損壞（僅裸碟存活）</text>
+  <rect x="364" y="797" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="386" y="808" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">Disk Library / 07 底層重建</text>
+  <rect x="596" y="797" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="618" y="808" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">CommServe / NS 還原</text>
+  <rect x="784" y="797" width="16" height="14" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1.4"/>
+  <text x="806" y="808" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">新 Node &amp; 6 顆舊 OSD 裸碟</text>
+  <rect x="992" y="797" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="1014" y="808" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">poc-restore-ns 驗收成功</text>
+</svg>

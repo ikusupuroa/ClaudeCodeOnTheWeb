@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="100%" height="auto" role="img" aria-labelledby="stage6-uc4-title stage6-uc4-desc">
+  <title id="stage6-uc4-title">階段 6 驗收 4 流程圖：透過 Commvault Namespace 備份還原 Ceph Cluster（借鏡 05）</title>
+  <desc id="stage6-uc4-desc">呈現驗收情境 4 完整流程：Commvault 備份 rook-ceph Namespace 之 rook-ceph-mon Secret、rook-ceph-mon-endpoints ConfigMap 與 CephCluster/CephFilesystem YAML（不備份底層 OSD 裸碟）、模擬刪除 rook-ceph Namespace 服務並保留 Node 與 /var/lib/rook、依嚴格順序還原（先就緒 CRDs 與 Operator、再成對還原 rook-ceph-mon Secret 與 rook-ceph-mon-endpoints ConfigMap、再套用 CephCluster 與 CephFilesystem），最終驗證 Cluster ID (FSID) 沿用原叢集、6 OSD up/in、HEALTH_OK 與既有 App 自動恢復。</desc>
+<defs>
+  <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.7" fill="#D9D9D9" opacity="0.45"/></pattern>
+  <marker id="arrow-info" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0066CC"/></marker>
+  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007B9E"/></marker>
+  <marker id="arrow-aub" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#77216F"/></marker>
+  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E95420"/></marker>
+  <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C7162B"/></marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0E8420"/></marker>
+</defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1200" height="740" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="740" fill="url(#dot-grid)"/>
+  <rect x="0" y="0" width="1200" height="5" fill="#E95420"/>
+  <line x1="32" y1="82" x2="1168" y2="82" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Zones (drawn before arrows and nodes) -->
+  <rect x="32" y="96" width="1136" height="272" rx="8" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1.2"/>
+  <rect x="44" y="101" width="420" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="254" y="112" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle" letter-spacing="0.04em">PHASE 1 · NS 備份、模擬服務毀損與基礎層就緒（STEPS 01 → 03）</text>
+
+  <rect x="32" y="408" width="1136" height="268" rx="8" fill="#F7F7F7" stroke="#38B44A" stroke-width="1.2"/>
+  <rect x="44" y="413" width="436" height="16" rx="2" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="0.8"/>
+  <text x="262" y="424" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle" letter-spacing="0.04em">PHASE 2 · 嚴格順序還原（成對憑證 → 叢集）與驗收（STEPS 04 → 06）</text>
+
+  <rect x="32" y="688" width="1136" height="38" rx="6" fill="#F7F7F7" stroke="#D9D9D9" stroke-width="1"/>
+
+  <!-- Connectors (drawn BEFORE nodes) -->
+  <path d="M 380,242 H 434" fill="none" stroke="#C7162B" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-danger)"/>
+  <path d="M 766,242 H 820" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-info)"/>
+  <path d="M 986,356 V 380 Q 986,388 978,388 H 222 Q 214,388 214,396 V 438" fill="none" stroke="#E95420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-orange)"/>
+  <path d="M 380,552 H 434" fill="none" stroke="#007B9E" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+  <path d="M 766,552 H 820" fill="none" stroke="#0E8420" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+
+  <!-- Connector Label Mask -->
+  <rect x="436" y="379" width="328" height="18" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="0.9"/>
+  <text x="600" y="391.5" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#C74415" text-anchor="middle">Operator 就緒後 → 嚴格先成對還原雙關鍵憑證再啟叢集</text>
+
+  <!-- Header -->
+  <text x="32" y="27" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E95420" text-anchor="start" letter-spacing="0.06em">ROOK-CEPH STAGE 6  ·  ACCEPTANCE UC-4 FLOW  ·  CEPH CLUSTER NS DR (CF. STAGE 5)</text>
+  <text x="32" y="51" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="20" font-weight="700" fill="#111111" text-anchor="start">驗收 4 流程圖：透過 Commvault Namespace 備份還原 Ceph Cluster</text>
+  <text x="32" y="70" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="start">借鏡階段 5 原盤直復機制：僅備份 rook-ceph 組態與憑證（不備份 OSD 裸碟），按嚴格順序還原並沿用原 FSID</text>
+  <rect x="920" y="20" width="248" height="20" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="1044" y="33.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#77216F" text-anchor="middle">UC-4 · FSID: 21ff1d6f-...-ebb5b8</text>
+
+  <!-- STEP 01 -->
+  <rect x="48" y="126" width="332" height="230" rx="6" fill="#FFFFFF" stroke="#77216F" stroke-width="1.4"/>
+  <path d="M 52,127.5 H 376" stroke="#77216F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="89" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 01</text>
+  <rect x="268" y="136" width="100" height="18" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="318" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#77216F" text-anchor="middle">▲ NS 層自動備份</text>
+  <text x="60" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">備份 rook-ceph Namespace 物件</text>
+  <text x="60" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="400" fill="#666666" text-anchor="start">Backup Gateway (K8s Access Node) 備份 NS</text>
+  <line x1="60" y1="204" x2="368" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="60" y="214" width="308" height="38" rx="4" fill="#F8F1F7" stroke="#77216F" stroke-width="1"/>
+  <text x="70" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#77216F" text-anchor="start">+ Secret: rook-ceph-mon (含 FSID)</text>
+  <text x="70" y="244" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="400" fill="#333333" text-anchor="start">+ CM: rook-ceph-mon-endpoints</text>
+  <rect x="60" y="260" width="308" height="38" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="70" y="276" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#111111" text-anchor="start">+ YAML: CephCluster / CephFilesystem</text>
+  <text x="70" y="290" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#666666" text-anchor="start">+ admin-keyring / csi-config / StorageClass</text>
+  <rect x="60" y="306" width="308" height="36" rx="4" fill="#FFF8E1" stroke="#EFB700" stroke-width="1"/>
+  <text x="70" y="328" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.3" font-weight="700" fill="#8F6B00" text-anchor="start">注意：不備份底層 OSD 裸碟（僅備份控制層）</text>
+
+  <!-- STEP 02 (RED DELETE MARKER) -->
+  <rect x="434" y="126" width="332" height="230" rx="6" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.8"/>
+  <path d="M 438,127.5 H 762" stroke="#C7162B" stroke-width="3" stroke-linecap="round"/>
+  <rect x="446" y="136" width="58" height="18" rx="3" fill="#C7162B"/>
+  <text x="475" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 02</text>
+  <rect x="650" y="136" width="104" height="18" rx="3" fill="#FFFFFF" stroke="#C7162B" stroke-width="1.2"/>
+  <text x="702" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C7162B" text-anchor="middle">✕ 紅色刪除標記</text>
+  <text x="446" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#900000" text-anchor="start">模擬刪除 rook-ceph Namespace 服務</text>
+  <text x="446" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="400" fill="#333333" text-anchor="start">kubectl delete ns rook-ceph (+ finalizers)</text>
+  <line x1="446" y1="204" x2="754" y2="204" stroke="#C7162B" stroke-opacity="0.3" stroke-width="1"/>
+  <rect x="446" y="214" width="308" height="42" rx="4" fill="#FFFFFF" stroke="#C7162B" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <rect x="454" y="222" width="58" height="16" rx="2" fill="#C7162B"/>
+  <text x="483" y="233" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">DELETED</text>
+  <text x="520" y="234" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#C7162B" text-anchor="start">✕ rook-ceph MON/OSD/MDS</text>
+  <text x="454" y="249" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="500" fill="#333333" text-anchor="start">所有 Ceph 控制平面 Pod 與服務全毀</text>
+  <rect x="446" y="264" width="308" height="38" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="456" y="280" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ 保留 3 台 Node + /var/lib/rook/mon-*</text>
+  <text x="456" y="294" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">同步保留 6 顆 OSD 裸碟與既有 App/PVC</text>
+  <rect x="446" y="310" width="308" height="32" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="456" y="330" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="600" fill="#333333" text-anchor="start">既有 App 進入 I/O 阻塞等待恢復狀態</text>
+
+  <!-- STEP 03 (RESTORE ORDER 1: CRDs & Operator) -->
+  <rect x="820" y="126" width="332" height="230" rx="6" fill="#FFFFFF" stroke="#0066CC" stroke-width="1.4"/>
+  <path d="M 824,127.5 H 1148" stroke="#0066CC" stroke-width="3" stroke-linecap="round"/>
+  <rect x="832" y="136" width="58" height="18" rx="3" fill="#2C001E"/>
+  <text x="861" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 03</text>
+  <rect x="1032" y="136" width="108" height="18" rx="3" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="1086" y="148.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0066CC" text-anchor="middle">1 · 還原順序第一步</text>
+  <text x="832" y="176" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">先就緒 CRDs 與 Rook Operator</text>
+  <text x="832" y="193" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="400" fill="#666666" text-anchor="start">嚴格順序 ①：不可先於 Operator 建 CR</text>
+  <line x1="832" y1="204" x2="1140" y2="204" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="832" y="214" width="308" height="38" rx="4" fill="#EEF5FC" stroke="#0066CC" stroke-width="1"/>
+  <text x="842" y="230" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0066CC" text-anchor="start">+ 重建 rook-ceph NS / CRDs / common</text>
+  <text x="842" y="244" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="400" fill="#333333" text-anchor="start">含 ceph-csi-operator 與 RBAC 權限</text>
+  <rect x="832" y="260" width="308" height="38" rx="4" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="842" y="276" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#111111" text-anchor="start">+ 部署並等待 rook-ceph-operator Ready</text>
+  <text x="842" y="290" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#666666" text-anchor="start">先不建立空的 CephCluster 避免生成新 FSID</text>
+  <rect x="832" y="306" width="308" height="36" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="842" y="328" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="start">✓ Operator Running · 準備接收成對憑證</text>
+
+  <!-- STEP 04 (FOCAL ORANGE: Paired Restore Secret + ConfigMap) -->
+  <rect x="48" y="438" width="332" height="224" rx="6" fill="#FDF2EE" stroke="#E95420" stroke-width="1.8"/>
+  <path d="M 52,439.5 H 376" stroke="#E95420" stroke-width="3" stroke-linecap="round"/>
+  <rect x="60" y="448" width="58" height="18" rx="3" fill="#E95420"/>
+  <text x="89" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 04</text>
+  <rect x="256" y="448" width="112" height="18" rx="3" fill="#FFFFFF" stroke="#E95420" stroke-width="1"/>
+  <text x="312" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#C74415" text-anchor="middle">2 · 成對還原憑證</text>
+  <text x="60" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#C74415" text-anchor="start">成對還原 Mon Secret + ConfigMap</text>
+  <text x="60" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="400" fill="#666666" text-anchor="start">嚴格順序 ②：Commvault 還原雙關鍵物件</text>
+  <line x1="60" y1="516" x2="368" y2="516" stroke="#E95420" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="60" y="526" width="308" height="42" rx="4" fill="#FFFFFF" stroke="#E95420" stroke-width="1.2"/>
+  <text x="70" y="542" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#C74415" text-anchor="start">① Secret: rook-ceph-mon</text>
+  <text x="70" y="558" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">還原原 FSID (21ff1d6f-...) 與 CephX 金鑰</text>
+  <rect x="60" y="576" width="308" height="42" rx="4" fill="#FFFFFF" stroke="#E95420" stroke-width="1.2"/>
+  <text x="70" y="592" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#C74415" text-anchor="start">② ConfigMap: rook-ceph-mon-endpoints</text>
+  <text x="70" y="608" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">鎖定 a/b/c 原節點目錄 (/var/lib/rook/mon-*)</text>
+  <rect x="60" y="624" width="308" height="26" rx="4" fill="#FFF8E1" stroke="#EFB700" stroke-width="1"/>
+  <text x="70" y="641" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="700" fill="#8F6B00" text-anchor="start">必成對注入，避免生成新 store.db 無法 Quorum</text>
+
+  <!-- STEP 05 (RESTORE ORDER 3: Apply CephCluster + CephFilesystem) -->
+  <rect x="434" y="438" width="332" height="224" rx="6" fill="#FFFFFF" stroke="#007B9E" stroke-width="1.6"/>
+  <path d="M 438,439.5 H 762" stroke="#007B9E" stroke-width="3" stroke-linecap="round"/>
+  <rect x="446" y="448" width="58" height="18" rx="3" fill="#007B9E"/>
+  <text x="475" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 05</text>
+  <rect x="646" y="448" width="108" height="18" rx="3" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="700" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#007B9E" text-anchor="middle">3 · 套用叢集定義</text>
+  <text x="446" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">套用 CephCluster + CephFilesystem</text>
+  <text x="446" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="400" fill="#666666" text-anchor="start">嚴格順序 ③：原盤直接認領復位</text>
+  <line x1="446" y1="516" x2="754" y2="516" stroke="#E5E5E5" stroke-width="1"/>
+  <rect x="446" y="526" width="308" height="38" rx="4" fill="#EBF8FC" stroke="#007B9E" stroke-width="1"/>
+  <text x="456" y="542" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#007B9E" text-anchor="start">+ Commvault 還原 CephCluster YAML</text>
+  <text x="456" y="556" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">3 MON 掛回原 /var/lib/rook/mon-* 達 Quorum</text>
+  <rect x="446" y="572" width="308" height="38" rx="4" fill="#EBF8FC" stroke="#D9D9D9" stroke-width="1"/>
+  <text x="456" y="588" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#111111" text-anchor="start">+ 還原 CephFilesystem (myfs) YAML</text>
+  <text x="456" y="602" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">6 顆原 OSD 裸碟自動認領上線、不觸發 wipe</text>
+  <rect x="446" y="618" width="308" height="32" rx="4" fill="#E7F7E9" stroke="#38B44A" stroke-width="1"/>
+  <text x="456" y="638" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.3" font-weight="700" fill="#0E8420" text-anchor="start">✓ 免 ceph-monstore-tool / 免 data-scan</text>
+
+  <!-- STEP 06 (VERIFY) -->
+  <rect x="820" y="438" width="332" height="224" rx="6" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.6"/>
+  <path d="M 824,439.5 H 1148" stroke="#38B44A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="832" y="448" width="58" height="18" rx="3" fill="#0E8420"/>
+  <text x="861" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">STEP 06</text>
+  <rect x="1032" y="448" width="108" height="18" rx="3" fill="#FFFFFF" stroke="#38B44A" stroke-width="1"/>
+  <text x="1086" y="460.5" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#0E8420" text-anchor="middle">✓ FSID &amp; HEALTH_OK</text>
+  <text x="832" y="488" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="13" font-weight="700" fill="#111111" text-anchor="start">驗證 FSID、HEALTH_OK 與 App 恢復</text>
+  <text x="832" y="505" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="400" fill="#666666" text-anchor="start">原叢集身分一致 · 零資料遺失</text>
+  <line x1="832" y1="516" x2="1140" y2="516" stroke="#38B44A" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="832" y="526" width="308" height="38" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.2"/>
+  <text x="842" y="542" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0E8420" text-anchor="start">✓ FSID: 21ff1d6f-709f-...-ebb5b8</text>
+  <text x="842" y="556" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9" font-weight="400" fill="#333333" text-anchor="start">沿用原叢集身分 · 6 OSD up/in · HEALTH_OK</text>
+  <rect x="832" y="572" width="308" height="38" rx="4" fill="#FFFFFF" stroke="#38B44A" stroke-width="1.2"/>
+  <text x="842" y="588" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#111111" text-anchor="start">✓ 既有 App 自動恢復讀寫（免刪 Pod）</text>
+  <text x="842" y="602" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="8.8" font-weight="400" fill="#666666" text-anchor="start">libceph 自動續約 mds0 caps · HTTP 200 OK</text>
+  <rect x="832" y="618" width="308" height="32" rx="4" fill="#FFFFFF" stroke="#0E8420" stroke-width="1.2"/>
+  <text x="986" y="638" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0E8420" text-anchor="middle">✓ 驗收 4 通過：Ceph 叢集與既有 App 復原</text>
+
+  <!-- Legend -->
+  <text x="48" y="711" font-family="'Ubuntu Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#767676" text-anchor="start">圖例 LEGEND</text>
+  <rect x="148" y="700" width="16" height="14" rx="3" fill="#F8F1F7" stroke="#77216F" stroke-width="1.4"/>
+  <text x="170" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">NS 層組態備份（不含裸碟）</text>
+  <rect x="364" y="700" width="16" height="14" rx="3" fill="#FDF0F0" stroke="#C7162B" stroke-width="1.4"/>
+  <text x="386" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#C7162B" text-anchor="start">✕ 模擬刪除 rook-ceph NS</text>
+  <rect x="572" y="700" width="16" height="14" rx="3" fill="#FDF2EE" stroke="#E95420" stroke-width="1.4"/>
+  <text x="594" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#333333" text-anchor="start">焦點：成對還原 Mon Secret + CM</text>
+  <rect x="816" y="700" width="16" height="14" rx="3" fill="#E7F7E9" stroke="#38B44A" stroke-width="1.4"/>
+  <text x="838" y="711" font-family="Ubuntu, 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif" font-size="10" font-weight="500" fill="#0E8420" text-anchor="start">✓ 原 FSID、6 OSD up/in 與 App 恢復</text>
+</svg>
