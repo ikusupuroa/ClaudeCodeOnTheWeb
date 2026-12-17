@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 台灣後量子加密聯合銷售計畫（Taiwan PQC Joint GTM Proposal）</title>
+  <style>
+    :root {
+      /* Canonical 品牌色彩 (DESIGN.md) */
+      --canonical-orange: #E95420;
+      --canonical-orange-hover: #C74415;
+      --canonical-aubergine: #772953;
+      --canonical-aubergine-dark: #2C001E;
+      --canonical-aubergine-mid: #5E2750;
+      --canonical-aubergine-light: #77216F;
+
+      /* 中性灰階與背景 */
+      --canonical-black: #111111;
+      --canonical-text: #333333;
+      --canonical-text-muted: #666666;
+      --canonical-border: #D9D9D9;
+      --canonical-border-light: #E5E5E5;
+      --canonical-bg-paper: #F7F7F7;
+      --canonical-bg-white: #FFFFFF;
+
+      /* 語意狀態色 */
+      --canonical-success: #38B44A;
+      --canonical-warning: #EFB700;
+      --canonical-danger: #C7162B;
+      --canonical-info: #0066CC;
+      --canonical-cyan: #19B6EE;
+
+      /* 無版權疑慮開源與系統原生字體棧 */
+      --font-main: 'Ubuntu', 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang TC', 'Microsoft JhengHei', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'Ubuntu Mono', 'SF Mono', Menlo, Monaco, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Courier New', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #1A1A1A;
+      font-family: var(--font-main);
+      color: var(--canonical-text);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 頂部進度條 */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      z-index: 1000;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--canonical-orange);
+      transition: width 0.25s ease;
+      width: 0%;
+    }
+
+    /* 簡報主舞台 */
+    .viewport {
+      width: 100vw;
+      height: calc(100vh - 52px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .stage {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--canonical-bg-white);
+    }
+
+    /* 投影片單頁基底 */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      display: none;
+      flex-direction: column;
+      background: var(--canonical-bg-white);
+      padding: 48px 64px 36px;
+      overflow: hidden;
+    }
+    .slide.active { display: flex; }
+    .slide--paper { background: var(--canonical-bg-paper); }
+    .slide--dark {
+      background: var(--canonical-aubergine-dark);
+      color: #FFFFFF;
+    }
+
+    /* 投影片頁首 */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--canonical-border);
+      padding-bottom: 18px;
+      margin-bottom: 30px;
+      flex-shrink: 0;
+    }
+    .slide--dark .slide-header {
+      border-bottom-color: rgba(255, 255, 255, 0.2);
+    }
+    .slide-kicker {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--canonical-orange);
+      margin-bottom: 8px;
+    }
+    .slide-title {
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--canonical-black);
+      max-width: 1020px;
+    }
+    .slide--dark .slide-title { color: #FFFFFF; }
+    .slide-meta {
+      text-align: right;
+      font-size: 14px;
+      color: var(--canonical-text-muted);
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+      padding-top: 8px;
+    }
+    .slide--dark .slide-meta { color: rgba(255, 255, 255, 0.65); }
+
+    /* 主內容與頁尾 */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--canonical-border-light);
+      padding-top: 12px;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--canonical-text-muted);
+      flex-shrink: 0;
+    }
+    .slide--dark .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* 網格排版 */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    /* Vanilla 卡片元件 */
+    .p-card {
+      background: var(--canonical-bg-white);
+      border: 1px solid var(--canonical-border);
+      border-radius: 3px;
+      padding: 26px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .p-card--paper { background: var(--canonical-bg-paper); }
+    .p-card--orange { border-top: 4px solid var(--canonical-orange); }
+    .p-card--aubergine { border-top: 4px solid var(--canonical-aubergine); }
+    .p-card--dark {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-top: 4px solid var(--canonical-orange);
+      color: #FFFFFF;
+    }
+
+    .card-eyebrow {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--canonical-orange);
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--canonical-black);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .p-card--dark .card-title { color: #FFFFFF; }
+    .card-text {
+      font-size: 19px;
+      line-height: 1.6;
+      color: var(--canonical-text);
+    }
+    .p-card--dark .card-text { color: rgba(255, 255, 255, 0.9); }
+
+    /* 徽章 */
+    .p-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .p-badge--orange { background: var(--canonical-orange); color: #FFFFFF; }
+    .p-badge--pro { background: var(--canonical-aubergine-dark); color: #FFFFFF; }
+
+    /* 重點提示條 */
+    .callout-bar {
+      background: var(--canonical-bg-paper);
+      border-left: 5px solid var(--canonical-orange);
+      border-top: 1px solid var(--canonical-border-light);
+      border-right: 1px solid var(--canonical-border-light);
+      border-bottom: 1px solid var(--canonical-border-light);
+      padding: 16px 24px;
+      border-radius: 0 3px 3px 0;
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--canonical-black);
+      margin-top: 26px;
+    }
+    .slide--paper .callout-bar { background: var(--canonical-bg-white); }
+    .callout-bar--dark {
+      background: rgba(233, 84, 32, 0.16);
+      border: 1px solid var(--canonical-orange);
+      border-left: 5px solid var(--canonical-orange);
+      border-radius: 3px;
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.55;
+      color: #FFFFFF;
+      margin-top: 22px;
+    }
+
+    /* 封面專屬排版 */
+    .cover-wrap {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 2;
+    }
+    .cover-bg-svg {
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 580px;
+      height: 580px;
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .cover-title {
+      font-size: 44px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: #FFFFFF;
+      max-width: 960px;
+      margin: 18px 0 16px;
+    }
+    .cover-subtitle {
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.85);
+      max-width: 900px;
+    }
+    .cover-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .cover-stat-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top: 4px solid var(--canonical-orange);
+      padding: 20px 24px;
+      border-radius: 3px;
+    }
+    .cover-stat-num {
+      font-size: 25px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+    .cover-stat-label {
+      font-size: 18px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    /* 底部控制列 */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 52px;
+      background: #111111;
+      border-top: 1px solid #2D2D2D;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 900;
+      color: #FFFFFF;
+      font-size: 13px;
+    }
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 3px;
+      border: 1px solid #444444;
+      background: #222222;
+      color: #FFFFFF;
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover { background: #333333; border-color: #777777; }
+    .ctrl-btn--primary {
+      background: var(--canonical-orange);
+      border-color: var(--canonical-orange);
+    }
+    .ctrl-btn--primary:hover {
+      background: var(--canonical-orange-hover);
+      border-color: var(--canonical-orange-hover);
+    }
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #CCCCCC;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    /* 目錄跳轉彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      padding: 32px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 960px;
+      max-height: 85vh;
+      background: var(--canonical-bg-white);
+      border-radius: 3px;
+      border-top: 4px solid var(--canonical-orange);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--canonical-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-grid {
+      padding: 20px 24px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .toc-item {
+      border: 1px solid var(--canonical-border);
+      border-radius: 3px;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      background: var(--canonical-bg-paper);
+      transition: all 0.15s ease;
+      font-family: var(--font-main);
+    }
+    .toc-item:hover {
+      border-color: var(--canonical-orange);
+      background: #FFFFFF;
+    }
+    .toc-item.current {
+      border-color: var(--canonical-orange);
+      border-left: 4px solid var(--canonical-orange);
+      background: #FFFFFF;
+    }
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--canonical-orange);
+      margin-bottom: 6px;
+    }
+    .toc-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--canonical-black);
+      line-height: 1.4;
+    }
+
+    /* PDF 列印樣式：16:9 橫式每頁一張投影片 */
+    @media print {
+      @page {
+        size: 13.3333in 7.5in;
+        margin: 0;
+      }
+      html, body {
+        width: auto;
+        height: auto;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print, .progress-track, .controls, .modal-backdrop {
+        display: none !important;
+      }
+      .viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+      .stage {
+        width: auto !important;
+        height: auto !important;
+        transform: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        border-radius: 0 !important;
+      }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-track no-print">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <main class="viewport">
+    <div class="stage" id="stage">
+
+      <!-- SLIDE 1: 封面 -->
+      <section class="slide slide--dark active" data-title="2027 台灣後量子加密聯合銷售計畫" data-kicker="封面">
+        <svg class="cover-bg-svg" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+          <circle cx="340" cy="260" r="210" stroke="#E95420" stroke-width="2" stroke-dasharray="6 8"/>
+          <circle cx="340" cy="260" r="150" stroke="#772953" stroke-width="3"/>
+          <circle cx="340" cy="260" r="90" stroke="#E95420" stroke-width="1.5"/>
+          <circle cx="340" cy="50" r="16" fill="#E95420"/>
+          <circle cx="522" cy="365" r="16" fill="#FFFFFF"/>
+          <circle cx="158" cy="365" r="16" fill="#772953"/>
+        </svg>
+
+        <div class="cover-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="p-badge p-badge--orange" style="font-size:14px; padding:6px 14px;">2027 年 1 月提案｜Taiwan PQC Joint GTM Proposal</span>
+            <span style="font-size:16px; color:rgba(255,255,255,0.78);">台灣代理商 × 主力 SI × Canonical</span>
+          </div>
+
+          <div>
+            <h1 class="cover-title">2027 台灣後量子加密聯合銷售計畫</h1>
+            <p class="cover-subtitle">把台灣企業合規預算與競品替換需求，轉化為 Canonical 的新增企業訂閱與長約業績。</p>
+          </div>
+
+          <div class="cover-stats">
+            <div class="cover-stat-box">
+              <div class="cover-stat-num">8 套實測完成</div>
+              <div class="cover-stat-label">100% 官方套件驗證，隨時現場 Demo</div>
+            </div>
+            <div class="cover-stat-box">
+              <div class="cover-stat-num">搶攻新增客戶</div>
+              <div class="cover-stat-label">鎖定金融供應鏈與政府 RHEL／SLES</div>
+            </div>
+            <div class="cover-stat-box">
+              <div class="cover-stat-num">2027 年 4 月</div>
+              <div class="cover-stat-label">攜手主力 SI 舉辦聯合大型研討會</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: 台灣市場窗口與增量機會 -->
+      <section class="slide" data-title="台灣市場窗口與增量機會" data-kicker="01 市場機會">
+        <header class="slide-header">
+          <div>
+            <div class="slide-kicker">01｜台灣市場窗口與增量機會</div>
+            <h2 class="slide-title">兩股真實預算動能啟動，2027 年是搶下台灣新客戶的最佳窗口</h2>
+          </div>
+          <div class="slide-meta">02 / 09</div>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="p-card p-card--orange">
+              <div class="card-eyebrow">金融合規動能</div>
+              <h3 class="card-title">金管會金融業指引</h3>
+              <p class="card-text">金融機構啟動升級盤點，2027 年進入採購與換機預算期。</p>
+            </div>
+            <div class="p-card p-card--aubergine">
+              <div class="card-eyebrow">製造外銷壓力</div>
+              <h3 class="card-title">對美半導體／AI 供應鏈</h3>
+              <p class="card-text">美國客戶稽核收緊，科技供應鏈必須提前證明合規。</p>
+            </div>
+            <div class="p-card p-card--orange">
+              <div class="card-eyebrow">原廠商業價值</div>
+              <h3 class="card-title">搶下 Net-New 與高單價長約</h3>
+              <p class="card-text">藉合規升級潮，為 Canonical 搶進台灣企業新客與長約。</p>
+            </div>
+          </div>
+
+          <div class="callout-bar">
+            2027 年台灣兩大產業同步編列預算，正是擴大原廠商業訂閱市佔的最佳時間窗。
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>2027 台灣後量子加密聯合銷售計畫</span>
+          <span>台灣代理商 × 主力 SI × Canonical</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 3: 代理商先行投入：我們已備妥在地實證 -->
+      <section class="slide slide--paper" data-title="代理商先行投入：我們已備妥在地實證" data-kicker="02 在地實證">
+        <header class="slide-header">
+          <div>
+            <div class="slide-kicker">02｜代理商先行投入</div>
+            <h2 class="slide-title">我們不是空手要資源：台灣團隊已備妥 8 套官方實機驗證</h2>
+          </div>
+          <div class="slide-meta">03 / 09</div>
+        </header>
+
+        <div class="slide-body">
+          <div style="display:grid; grid-template-columns: 350px 1fr; gap:30px; align-items:stretch;">
+            <div class="p-card" style="background:var(--canonical-aubergine-dark); color:#FFFFFF; border:none; border-top:6px solid var(--canonical-orange); justify-content:center; text-align:center;">
+              <div style="font-size:80px; font-weight:700; color:var(--canonical-orange); line-height:1;">8 套</div>
+              <div style="font-size:24px; font-weight:700; margin:16px 0 10px;">100% 官方套件驗證</div>
+              <p style="font-size:17px; color:rgba(255,255,255,0.85); line-height:1.5;">公開實證範例庫<br><span style="font-family:var(--font-mono); color:#FFFFFF;">ubuntu-pqc-lab</span></p>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:22px; justify-content:center;">
+              <div class="p-card p-card--orange">
+                <h3 class="card-title">24.04 過渡到 26.04 原生皆已測通</h3>
+                <p class="card-text">台灣代理商團隊已先行完成 8 套實機驗證與公開範例（ubuntu-pqc-lab），證明兩代系統都能穩健落地。</p>
+              </div>
+              <div class="p-card p-card--aubergine">
+                <h3 class="card-title">隨時支援客戶現場 Demo 與標案驗證</h3>
+                <p class="card-text">全數採用 Canonical 官方套件與支援範圍，讓業務與 SI 明天就能帶進客戶機房演示。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>2027 台灣後量子加密聯合銷售計畫</span>
+          <span>台灣代理商 × 主力 SI × Canonical</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 4: 三大營收成長來源 -->
+      <section class="slide" data-title="三大營收成長來源" data-kicker="03 營收來源">
+        <header class="slide-header">
+          <div>
+            <div class="slide-kicker">03｜三大營收成長來源</div>
+            <h2 class="slide-title">從舊版升級、競品搶單到支援搭售，三路放大原廠業績</h2>
+          </div>
+          <div class="slide-meta">04 / 09</div>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="p-card p-card--paper p-card--orange">
+              <div class="card-eyebrow">來源 01｜舊版升級轉付費</div>
+              <h3 class="card-title">免費版轉 10～15 年長約</h3>
+              <p class="card-text">24.04（2029 到期）與 26.04（2031 到期）用戶因 2030～2035 法規年限，順勢升為 Ubuntu Pro ＋ Legacy。</p>
+            </div>
+            <div class="p-card p-card--paper p-card--aubergine">
+              <div class="card-eyebrow">來源 02｜搶攻對手市佔</div>
+              <h3 class="card-title">替換 RHEL 與社群版</h3>
+              <p class="card-text">鎖定 RHEL 續約成本壓力、無合規背書的 CentOS／Rocky／AlmaLinux，及公部門 SLES 商機。</p>
+            </div>
+            <div class="p-card p-card--paper p-card--orange">
+              <div class="card-eyebrow">來源 03｜拉高客單價</div>
+              <h3 class="card-title">搭售 24x7 原廠支援</h3>
+              <p class="card-text">金融與政府對 SLA 有剛性要求，訂閱時順勢搭配 24x7 原廠支援，顯著提高客單價。</p>
+            </div>
+          </div>
+
+          <div class="callout-bar">
+            保住免費版升級、搶下對手市佔、搭售原廠支援，三路同步拉升台灣訂閱營收。
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>2027 台灣後量子加密聯合銷售計畫</span>
+          <span>台灣代理商 × 主力 SI × Canonical</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 5: 競品搶單戰術：低風險切入再擴大 -->
+      <section class="slide slide--paper" data-title="競品搶單戰術：低風險切入再擴大" data-kicker="04 搶單戰術">
+        <header class="slide-header">
+          <div>
+            <div class="slide-kicker">04｜競品搶單戰術（Land &amp; Expand）</div>
+            <h2 class="slide-title">不強迫第一天全機房換掉，先放門口閘道再整批轉單</h2>
+          </div>
+          <div class="slide-meta">05 / 09</div>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="p-card">
+              <div class="card-eyebrow" style="color:var(--canonical-text-muted);">務實面對競爭</div>
+              <h3 class="card-title">承認 RHEL 10 也能做，不硬碰硬</h3>
+              <p class="card-text">我們清楚 RHEL 10 同樣支援後量子加密；若強迫客戶第一天全面換機，反而容易卡關。</p>
+            </div>
+
+            <div class="p-card p-card--orange">
+              <div class="card-eyebrow">低風險切入再擴大</div>
+              <h3 class="card-title">先放一台 26.04 閘道，再收編主機</h3>
+              <p class="card-text">機房門口先放一台 Ubuntu 26.04 做加密閘道（零改舊系統），建立信任後再將後端 RHEL／社群版整批轉為 Ubuntu Pro。</p>
+            </div>
+          </div>
+
+          <div class="callout-bar">
+            先零風險進門、再分批擴大替換，是在台灣打贏 RHEL 10 與社群版的實戰節奏。
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>2027 台灣後量子加密聯合銷售計畫</span>
+          <span>台灣代理商 × 主力 SI × Canonical</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 6: 雙軌垂直市場與對應方案組合 -->
+      <section class="slide" data-title="雙軌垂直市場與對應方案組合" data-kicker="05 垂直市場">
+        <header class="slide-header">
+          <div>
+            <div class="slide-kicker">05｜雙軌垂直市場與對應方案組合</div>
+            <h2 class="slide-title">民間快單與公部門長約雙軌並進，各自對應明確產品組合</h2>
+          </div>
+          <div class="slide-meta">06 / 09</div>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="p-card p-card--paper p-card--orange">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <span class="card-eyebrow" style="margin:0;">軌道一｜民營企業主力</span>
+                <span class="p-badge p-badge--orange">Pro 10 年 ＋ 24x7</span>
+              </div>
+              <h3 class="card-title" style="font-size:25px;">金融業 ＋ 對美科技供應鏈</h3>
+              <p class="card-text" style="margin-bottom:10px;"><strong>誘因：</strong>總持有成本低、周邊工具 10 年修補</p>
+              <p class="card-text" style="margin-bottom:10px;"><strong>替換：</strong>RHEL、CentOS、Rocky、AlmaLinux</p>
+              <p class="card-text"><strong>組合：</strong>Ubuntu Pro 10 年 ＋ 24x7 原廠支援</p>
+            </div>
+
+            <div class="p-card p-card--paper p-card--aubergine">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <span class="card-eyebrow" style="margin:0; color:var(--canonical-aubergine);">軌道二｜公部門長約</span>
+                <span class="p-badge p-badge--pro">Pro 15 年 ＋ 集中納管</span>
+              </div>
+              <h3 class="card-title" style="font-size:25px;">政府 ＋ 國防關鍵設施</h3>
+              <p class="card-text" style="margin-bottom:10px;"><strong>誘因：</strong>合規認證＋超長維護年限</p>
+              <p class="card-text" style="margin-bottom:10px;"><strong>替換：</strong>RHEL 與 SLES 核心主機</p>
+              <p class="card-text"><strong>組合：</strong>Ubuntu Pro ＋ 15 年長期支援 ＋ 集中納管</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>2027 台灣後量子加密聯合銷售計畫</span>
+          <span>台灣代理商 × 主力 SI × Canonical</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 7: 通路放大策略：培養台灣在地 PQC 交付夥伴 -->
+      <section class="slide slide--paper" data-title="通路放大策略：培養台灣在地 PQC 交付夥伴" data-kicker="06 通路放大">
+        <header class="slide-header">
+          <div>
+            <div class="slide-kicker">06｜通路放大策略（Channel Multiplier）</div>
+            <h2 class="slide-title">拆成三階段讓 SI 穩定賺取毛利，2～3 月培養 2～3 家主力夥伴</h2>
+          </div>
+          <div class="slide-meta">07 / 09</div>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="p-card p-card--orange">
+              <div class="card-eyebrow">階段 01｜健檢開路</div>
+              <h3 class="card-title">法規盤點與健檢</h3>
+              <p class="card-text">SI 先幫客戶盤點斷保與法規落差，穩賺顧問費並篩出商機。</p>
+            </div>
+            <div class="p-card p-card--aubergine">
+              <div class="card-eyebrow">階段 02｜邊界試點</div>
+              <h3 class="card-title">門口快速落地</h3>
+              <p class="card-text">不碰舊環境，SI 先架設邊界閘道，快速帶進首批 Ubuntu Pro。</p>
+            </div>
+            <div class="p-card p-card--orange">
+              <div class="card-eyebrow">階段 03｜全面轉 Pro</div>
+              <h3 class="card-title">整批換約放大</h3>
+              <p class="card-text">建立信任後，由 SI 將後端主機整批轉為多年期 Pro 長約。</p>
+            </div>
+          </div>
+
+          <div class="callout-bar">
+            解決「缺少懂後量子加密又敢賣 Ubuntu 的 SI」痛點，2～3 月先帶起 2～3 家主力夥伴複製成交。
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>2027 台灣後量子加密聯合銷售計畫</span>
+          <span>台灣代理商 × 主力 SI × Canonical</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 8: 2027 Q1–Q2 聯合執行時程與共同投入 -->
+      <section class="slide" data-title="2027 Q1–Q2 聯合執行時程與共同投入" data-kicker="07 時程與投入">
+        <header class="slide-header" style="margin-bottom:22px;">
+          <div>
+            <div class="slide-kicker">07｜2027 Q1–Q2 聯合執行時程與共同投入</div>
+            <h2 class="slide-title">1 月對齊、3 月練兵、4 月開講：代理商已備妥，邀原廠共同加碼</h2>
+          </div>
+          <div class="slide-meta">08 / 09</div>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-4" style="margin-bottom:22px;">
+            <div class="p-card p-card--paper" style="padding:16px 18px; border-top:4px solid var(--canonical-aubergine);">
+              <div class="card-eyebrow" style="margin-bottom:6px;">2027 / 01</div>
+              <div style="font-size:19px; font-weight:700; color:var(--canonical-black);">原廠對齊資源</div>
+            </div>
+            <div class="p-card p-card--paper" style="padding:16px 18px; border-top:4px solid var(--canonical-orange);">
+              <div class="card-eyebrow" style="margin-bottom:6px;">2027 / 02～03</div>
+              <div style="font-size:19px; font-weight:700; color:var(--canonical-black);">主力 SI 練兵與定案</div>
+            </div>
+            <div class="p-card p-card--paper" style="padding:16px 18px; border-top:4px solid var(--canonical-aubergine);">
+              <div class="card-eyebrow" style="margin-bottom:6px;">2027 / 04</div>
+              <div style="font-size:19px; font-weight:700; color:var(--canonical-black);">聯合大型主題研討會</div>
+            </div>
+            <div class="p-card p-card--paper" style="padding:16px 18px; border-top:4px solid var(--canonical-orange);">
+              <div class="card-eyebrow" style="margin-bottom:6px;">2027 / Q2～Q3</div>
+              <div style="font-size:19px; font-weight:700; color:var(--canonical-black);">轉化 PoC 與訂單</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:24px;">
+            <div class="p-card p-card--paper p-card--aubergine" style="padding:22px 26px;">
+              <div class="card-eyebrow" style="color:var(--canonical-aubergine); margin-bottom:8px;">代理商已投入（Skin in the Game）</div>
+              <h3 class="card-title" style="font-size:22px; margin-bottom:10px;">先行承擔前期開發與執行</h3>
+              <p class="card-text" style="font-size:18px;">已完成實測範例（ubuntu-pqc-lab），並負責 SI 培訓、業務陪跑與 4 月研討會籌辦。</p>
+            </div>
+
+            <div class="p-card p-card--paper p-card--orange" style="padding:22px 26px;">
+              <div class="card-eyebrow" style="margin-bottom:8px;">邀請原廠共同投入（The Ask）</div>
+              <h3 class="card-title" style="font-size:22px; margin-bottom:10px;">三項關鍵資源共同放大收單</h3>
+              <p class="card-text" style="font-size:18px;">① 4 月研討會 MDF 共同分攤<br>② 原廠講師站台背書<br>③ 主力 SI 報備保護與 PoC 測試授權</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>2027 台灣後量子加密聯合銷售計畫</span>
+          <span>台灣代理商 × 主力 SI × Canonical</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 9: 預期商機回報與會後下一步 -->
+      <section class="slide slide--dark" data-title="預期商機回報與會後下一步" data-kicker="08 回報與下一步">
+        <header class="slide-header" style="margin-bottom:24px;">
+          <div>
+            <div class="slide-kicker">08｜預期商機回報與會後下一步</div>
+            <h2 class="slide-title">可追蹤的共同 KPI 框架，會後兩週完成執行對齊</h2>
+          </div>
+          <div class="slide-meta">09 / 09</div>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="gap:20px;">
+            <div class="p-card p-card--dark" style="padding:20px 26px;">
+              <div class="card-eyebrow" style="margin-bottom:6px;">指標 01｜通路建置</div>
+              <h3 class="card-title" style="font-size:22px; margin-bottom:8px;">完成 2～3 家主力 SI 培訓</h3>
+              <p class="card-text" style="font-size:18px;">3 月底前具備獨立 Demo 與報價能力。</p>
+            </div>
+            <div class="p-card p-card--dark" style="padding:20px 26px;">
+              <div class="card-eyebrow" style="margin-bottom:6px;">指標 02｜4 月聯合研討會</div>
+              <h3 class="card-title" style="font-size:22px; margin-bottom:8px;">企業目標人數：[待主管依年度配額填入]</h3>
+              <p class="card-text" style="font-size:18px;">鎖定金融、供應鏈與政府窗口，會後即刻分派跟進。</p>
+            </div>
+            <div class="p-card p-card--dark" style="padding:20px 26px;">
+              <div class="card-eyebrow" style="margin-bottom:6px;">指標 03｜Q2～Q3 轉化動能</div>
+              <h3 class="card-title" style="font-size:22px; margin-bottom:8px;">新增競品轉單 PoC：[待主管依年度配額填入]</h3>
+              <p class="card-text" style="font-size:18px;">以門口閘道切入，追蹤 RHEL／社群版／SLES 轉單。</p>
+            </div>
+            <div class="p-card p-card--dark" style="padding:20px 26px;">
+              <div class="card-eyebrow" style="margin-bottom:6px;">指標 04｜年度訂閱目標</div>
+              <h3 class="card-title" style="font-size:22px; margin-bottom:8px;">Ubuntu Pro 商機管線：[待主管依年度配額填入]</h3>
+              <p class="card-text" style="font-size:18px;">定期回報管線與 24x7 搭售進度，確保投資回報透明。</p>
+            </div>
+          </div>
+
+          <div class="callout-bar--dark">
+            <strong>會後兩週對齊步驟：</strong>① 確認 MDF 申請程序　② 敲定原廠講師窗口　③ 對齊主力 SI 名單與報備流程
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>2027 台灣後量子加密聯合銷售計畫</span>
+          <span>台灣代理商 × 主力 SI × Canonical</span>
+        </footer>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 底部控制列 -->
+  <nav class="controls no-print" aria-label="簡報控制列">
+    <div class="controls-group">
+      <button class="ctrl-btn" id="tocBtn" type="button" title="快捷鍵 G">目錄總覽 (G)</button>
+      <button class="ctrl-btn" id="printBtn" type="button">列印 / 匯出 PDF</button>
+      <button class="ctrl-btn" id="fsBtn" type="button" title="快捷鍵 F">全螢幕 (F)</button>
+    </div>
+
+    <div class="controls-group">
+      <button class="ctrl-btn" id="prevBtn" type="button">← 上一頁</button>
+      <span class="slide-counter" id="slideCounter">01 / 09</span>
+      <button class="ctrl-btn ctrl-btn--primary" id="nextBtn" type="button">下一頁 →</button>
+    </div>
+
+    <div class="controls-group" style="color:#888888; font-size:12px;">
+      <span>鍵盤：← → / 空白鍵翻頁 ｜ G 目錄</span>
+    </div>
+  </nav>
+
+  <!-- 目錄總覽彈窗 -->
+  <div class="modal-backdrop no-print" id="tocModal" role="dialog" aria-modal="true" aria-label="投影片目錄總覽">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:18px; color:var(--canonical-black);">投影片目錄總覽｜Canonical 原廠聯合銷售計畫</strong>
+          <div style="font-size:13px; color:var(--canonical-text-muted);">點擊任一頁面立即跳轉</div>
+        </div>
+        <button class="ctrl-btn" id="closeTocBtn" type="button" style="background:#FFFFFF; color:#333333; border-color:#D9D9D9;">關閉 (Esc)</button>
+      </div>
+      <div class="modal-grid" id="tocGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      const stage = document.getElementById('stage');
+      const progressFill = document.getElementById('progressFill');
+      const counter = document.getElementById('slideCounter');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const tocBtn = document.getElementById('tocBtn');
+      const printBtn = document.getElementById('printBtn');
+      const fsBtn = document.getElementById('fsBtn');
+      const tocModal = document.getElementById('tocModal');
+      const tocGrid = document.getElementById('tocGrid');
+      const closeTocBtn = document.getElementById('closeTocBtn');
+
+      let current = 0;
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function resizeStage() {
+        const vw = window.innerWidth - 32;
+        const vh = window.innerHeight - 52 - 32;
+        const scale = Math.min(vw / 1280, vh / 720, 1.35);
+        stage.style.transform = 'scale(' + Math.max(scale, 0.25) + ')';
+      }
+
+      function buildToc() {
+        tocGrid.innerHTML = '';
+        slides.forEach((slide, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toc-item' + (idx === current ? ' current' : '');
+          const kicker = slide.getAttribute('data-kicker') || '';
+          const title = slide.getAttribute('data-title') || ('第 ' + (idx + 1) + ' 頁');
+          btn.innerHTML = '<div class="toc-num">' + pad(idx + 1) + ' · ' + kicker + '</div><div class="toc-name">' + title + '</div>';
+          btn.addEventListener('click', () => {
+            goTo(idx);
+            closeToc();
+          });
+          tocGrid.appendChild(btn);
+        });
+      }
+
+      function goTo(index) {
+        if (index < 0 || index >= total) return;
+        slides[current].classList.remove('active');
+        current = index;
+        slides[current].classList.add('active');
+        counter.textContent = pad(current + 1) + ' / ' + pad(total);
+        progressFill.style.width = (((current + 1) / total) * 100) + '%';
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === total - 1;
+        history.replaceState(null, '', '#slide-' + (current + 1));
+        buildToc();
+      }
+
+      function openToc() {
+        buildToc();
+        tocModal.classList.add('open');
+      }
+
+      function closeToc() {
+        tocModal.classList.remove('open');
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+      tocBtn.addEventListener('click', openToc);
+      closeTocBtn.addEventListener('click', closeToc);
+      tocModal.addEventListener('click', (e) => {
+        if (e.target === tocModal) closeToc();
+      });
+      printBtn.addEventListener('click', () => window.print());
+      fsBtn.addEventListener('click', toggleFullscreen);
+
+      document.addEventListener('keydown', (e) => {
+        if (tocModal.classList.contains('open')) {
+          if (e.key === 'Escape') closeToc();
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goTo(total - 1);
+        } else if (e.key === 'g' || e.key === 'G' || e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          openToc();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+
+      window.addEventListener('resize', resizeStage);
+      resizeStage();
+
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      const initial = hashMatch ? Math.min(Math.max(parseInt(hashMatch[1], 10) - 1, 0), total - 1) : 0;
+      goTo(initial);
+    })();
+  </script>
+</body>
+</html>
