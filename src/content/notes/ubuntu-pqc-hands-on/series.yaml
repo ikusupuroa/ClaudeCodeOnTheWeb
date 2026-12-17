@@ -1,0 +1,3 @@
+title: 在 Ubuntu 上動手做後量子密碼學（PQC）：從盤點、混合式金鑰交換到 ML-DSA 憑證
+summary: 我用 LXD 在同一台機器上開 Ubuntu 24.04 與 26.04 兩個容器，一步一步試後量子密碼學：先比較兩個版本差在哪、盤點系統用了哪些加密元件，再實測 26.04 的 ML-DSA 簽章、SSH 與 Nginx 混合式金鑰交換，接著看 24.04 能怎麼過渡、私鑰怎麼放進 HSM，最後建一套純 ML-DSA 的憑證機構，量 CRL 與 OCSP 變大多少。
+status: completed
