@@ -31,7 +31,9 @@ references:
 
 ### 先講兩個觀念
 
-**OpenSSL 3 的 Provider（提供者）。** OpenSSL 3 把演算法拆成可抽換的模組。24.04 的 OpenSSL 3.0.13 只載入 `default` 這個 provider。`oqs-provider` 是 Open Quantum Safe 專案做的外掛，載入之後 OpenSSL 就多了後量子演算法。外掛不要寫進全系統共用的 `/etc/ssl/openssl.cnf`，因為設定錯了，`apt`、`curl` 這些依賴 OpenSSL 的工具可能全部連不上 HTTPS。這一章用環境變數 `OPENSSL_CONF` 指向另一份設定檔，只讓特定的指令載入外掛。
+**OpenSSL 3 的 Provider（提供者）。** OpenSSL 3 把演算法拆成可抽換的模組。24.04 的 OpenSSL 3.0.13 只載入 `default` 這個 provider。
+
+`oqs-provider` 是 Open Quantum Safe 專案做的外掛，載入後 OpenSSL 就多了後量子演算法。外掛不要寫進全系統共用的 `/etc/ssl/openssl.cnf`，設定一旦寫錯，`apt`、`curl` 這些依賴 OpenSSL 的工具可能都連不上 HTTPS。所以這一章改用環境變數 `OPENSSL_CONF` 指向另一份設定檔，只讓特定的指令載入外掛。
 
 **OpenSSH 的 `sntrup761`。** 24.04 的 OpenSSH 9.6p1 有 `sntrup761x25519-sha512@openssh.com`，是較早的混合式金鑰交換，不是 NIST 的 ML-KEM。
 
@@ -450,7 +452,8 @@ lxc list pqc-
 
 - 24.04 不裝外掛，TLS 只協商出傳統的 `X25519`，SSH 連 26.04 協商出 `sntrup761x25519-sha512@openssh.com`。
 - 24.04 的套件庫查不到 `liboqs-dev`，我從上游原始碼編譯 `liboqs` 0.12.0 與 `oqs-provider` 0.8.0，用 `OPENSSL_CONF` 載入後，24.04 的 `openssl` 與 `curl` 都能和 26.04 的 Nginx 協商出 `X25519MLKEM768`。
-- 這個做法做得到，但我自己在意的是維護成本：這兩個元件不是 Ubuntu 套件庫提供的，不會跟著 `apt upgrade` 更新，上游有修補就得自己重新編譯、測試、換到每一台機器。如果環境有 FIPS 140-3 之類的合規要求，自編元件能不能用，要先確認，這一章沒有處理這部分。
+- 這個做法做得到，但維護成本高：這兩個元件不是 Ubuntu 套件庫提供的，不會跟著 `apt upgrade` 更新，上游有修補就得自己重新編譯、測試，再換到每一台機器。
+- 如果環境有 FIPS 140-3 之類的合規要求，自編元件能不能用要先確認，這一章沒有處理這部分。
 - 它只影響吃 `OPENSSL_CONF` 的 OpenSSL 程式，OpenSSH 沒有因此改變。
 
 > **本站補充，未實測**：另一種過渡做法是在前面放一台 26.04 的 Nginx 當反向代理，由它對外提供混合式金鑰交換。這只保護「用戶端到代理」這一段，代理到後端若還是原本的連線，那一段不會有後量子保護。這個做法我沒有在這個系列裡實測。

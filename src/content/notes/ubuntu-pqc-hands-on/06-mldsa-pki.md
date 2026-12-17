@@ -29,7 +29,11 @@ references:
 
 ### 先講四個觀念
 
-**ML-DSA 是整份訊息直接簽，不先做雜湊。** 傳統的 RSA、ECDSA 是先把文件做成 SHA-256 摘要，再對摘要簽章。ML-DSA 不接受外部先算好的摘要。這會影響兩件事：`openssl ca` 的設定檔裡 `[ CA_default ]` 要寫 `default_md = default`，讓 OpenSSL 依金鑰演算法自己決定；`[ req ]` 區塊則不要寫 `default_md`，因為對 ECDSA 執行 `openssl req` 時，這個區塊的 `default` 會被當成演算法名稱而出錯。另外，`openssl ocsp -rmd sha256` 和 `openssl dgst -sha256 -sign` 對 ML-DSA 都會失敗，後面的步驟會實測。
+**ML-DSA 是整份訊息直接簽，不先做雜湊。** 傳統的 RSA、ECDSA 是先把文件算成 SHA-256 摘要，再對摘要簽章。ML-DSA 不接受外部先算好的摘要。這會影響三個地方：
+
+- `openssl ca` 的設定檔，`[ CA_default ]` 要寫 `default_md = default`，讓 OpenSSL 依金鑰演算法自己決定。
+- 同一份設定檔的 `[ req ]` 區塊不要寫 `default_md`。對 ECDSA 執行 `openssl req` 時，`default` 會被當成演算法名稱而出錯。
+- `openssl ocsp -rmd sha256` 和 `openssl dgst -sha256 -sign` 對 ML-DSA 都會失敗，後面的步驟會實測。
 
 **簽章是固定大小。** ECDSA P-256 的簽章只有幾十個位元組，ML-DSA-65 的簽章是 3.3 KB 左右（上一章簽出來的檔案也是 3.3 KB）。內容很少的檔案（例如只撤銷 1 筆的 CRL、單筆 OCSP 回應），體積幾乎都是簽章，所以變大的倍數會很明顯；內容本來就很大的檔案（例如 1,000 筆撤銷的 CRL），多出來的只是固定的簽章差額。
 

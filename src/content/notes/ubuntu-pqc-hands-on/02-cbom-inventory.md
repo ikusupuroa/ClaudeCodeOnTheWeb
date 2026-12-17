@@ -100,7 +100,7 @@ lxc exec pqc-2604 -- bash -c 'find /etc/ssl/certs -maxdepth 1 \( -name "*.pem" -
 找到憑證檔的話，用 `openssl x509` 讀出簽章演算法、公鑰和到期時間，例如：
 
 ```bash
-lxc exec pqc-2604 -- bash -c 'openssl x509 -in /etc/ssl/certs/ssl-cert-snakeoil.pem -noout -subject -issuer -dates -text | grep -E "subject=|issuer=|notBefore=|notAfter=|Public Key Algorithm:|Public-Key:|Signature Algorithm:"'
+lxc exec pqc-2604 -- bash -c 'if [ -r /etc/ssl/certs/ssl-cert-snakeoil.pem ]; then openssl x509 -in /etc/ssl/certs/ssl-cert-snakeoil.pem -noout -subject -issuer -dates -text | grep -E "subject=|issuer=|notBefore=|notAfter=|Public Key Algorithm:|Public-Key:|Signature Algorithm:"; else echo "沒有 snakeoil 憑證，略過"; fi'
 ```
 
 這幾個指令我沒有另外存輸出，同樣的資訊會在步驟 4 的腳本報告裡看到。
