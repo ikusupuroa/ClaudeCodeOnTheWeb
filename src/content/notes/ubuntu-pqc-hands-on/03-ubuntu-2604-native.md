@@ -289,7 +289,15 @@ nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
 ```
 
-> **本站補充，未實測**：很多舊的 TLS 設定範本會寫死 `ssl_ecdh_curve secp384r1;` 或 `ssl_ecdh_curve X25519:prime256v1;`。這類設定只列出傳統曲線，照理說會蓋掉系統預設的混合式群組，網站看起來正常，卻沒有後量子的保護。我沒有實際把設定改成這樣來驗證，升級到 26.04 之後，建議先用下面的 `openssl s_client` 檢查實際協商的群組。
+> **本站補充，未實測**：很多舊的 TLS 設定範本會寫死 `ssl_ecdh_curve secp384r1;` 或 `ssl_ecdh_curve X25519:prime256v1;`。這類設定只列出傳統曲線，群組清單裡沒有混合式群組，伺服器就不會協商出混合式金鑰交換，網站看起來正常，卻沒有後量子保護。我沒有實際把設定改成這樣來驗證。
+
+在自己的主機上，可以先檢查有沒有這類寫法：
+
+```bash
+sudo nginx -T 2>/dev/null | grep -n "ssl_ecdh_curve"
+```
+
+找到的話，把 `X25519MLKEM768` 加進清單，再用上面的 `openssl s_client` 確認實際協商出的群組。
 
 **從用戶端測試。** 先用 `curl` 確認 HTTPS 能回應：
 

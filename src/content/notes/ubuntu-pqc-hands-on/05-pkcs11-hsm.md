@@ -16,6 +16,10 @@ environment:
 references:
   - title: Accelerating Ubuntu’s post-quantum cryptography transition（Canonical Blog）
     url: https://canonical.com/blog/ubuntu-post-quantum-cryptography
+  - title: nginx 文件：ngx_http_ssl_module（ssl_certificate_key）
+    url: https://nginx.org/en/docs/http/ngx_http_ssl_module.html
+  - title: pkcs11-provider 文件：provider-pkcs11(7)
+    url: https://github.com/latchset/pkcs11-provider/blob/main/docs/provider-pkcs11.7.md
   - title: p11-kit 設定說明
     url: https://p11-glue.github.io/p11-glue/doc/p11-kit/config.html
 ---
@@ -37,7 +41,7 @@ references:
 
 **URI-in-PEM 指標檔。** Nginx 的 `ssl_certificate_key` 要的是一個 PEM 檔案路徑。`pkcs11-provider` 可以產生一個開頭是 `-----BEGIN PKCS#11 PROVIDER URI-----` 的小檔案，裡面只有指向 HSM 金鑰的 `pkcs11:` 位址，沒有任何私鑰資料。Nginx 照常把這個檔案交給 OpenSSL，`pkcs11-provider` 看到標頭就轉去找 HSM 簽章。
 
-> **本站補充，未實測**：`ssl_certificate_key` 也可以直接寫 `store:pkcs11:...` 這種寫法，但有資料指出，Nginx 要 1.29.0 以上才支援，26.04 的 Nginx 是 1.28.3，所以我這一章用的是 URI-in-PEM 指標檔。我沒有實際試 `store:` 的寫法。
+`ssl_certificate_key` 也可以直接寫 `store:pkcs11:...`。依 Nginx 文件，`store:scheme:id` 這種寫法從 1.29.0 才支援，26.04 的 Nginx 是 1.28.3，所以這一章用 URI-in-PEM 指標檔。
 
 ### 步驟 1：建立兩個容器
 
@@ -289,7 +293,7 @@ drwxrws--- 3 root softhsm  4096 Dec 12 16:47 /var/lib/softhsm/tokens
 - `pkcs11-module-path`：指向 `p11-kit-proxy.so`，統一透過 `p11-kit` 找 HSM。
 - `pkcs11-module-token-pin`：從 `file:/etc/nginx/ssl/pin.txt` 讀 User PIN，這樣重新啟動 Nginx 時不用有人輸入。
 - `pkcs11-module-encode-provider-uri-to-pem = true`：讓 `openssl pkey` 能把不可匯出的金鑰輸出成 URI-in-PEM 指標檔。
-- `pkcs11-module-quirks = no-deinit`：這一行的用途見設定檔下面的補充。
+- `pkcs11-module-quirks = no-deinit`：作用見設定檔下面的說明。
 
 ```bash
 lxc exec pqc-hsm-2604 -- bash -c "cat <<'EOF' > /etc/ssl/openssl-pkcs11.cnf
@@ -318,7 +322,7 @@ chmod 0644 /etc/ssl/openssl-pkcs11.cnf
 "
 ```
 
-> **本站補充，未實測**：有資料指出，`no-deinit` 是為了避免 OpenSSL 3.5.5 搭配 `pkcs11-provider` 1.2.0 與 `softhsm2` 2.6.1 在命令列程式結束時發生 `Segmentation fault`（結束碼 139）。我沒有拿掉這一行來重現這個錯誤。
+`pkcs11-module-quirks = no-deinit` 的作用，依 pkcs11-provider 的文件，是讓 OpenSSL 結束時不對這個 provider 做 deinit，副作用是可能有記憶體洩漏。整個實驗都是帶著這一行跑完的，我沒有拿掉它做比較。
 
 用 `OPENSSL_CONF` 指向這份設定，確認 `pkcs11` provider 載入成功，並且能用標準的 PKCS#11 URI 找到 Token 裡的金鑰：
 

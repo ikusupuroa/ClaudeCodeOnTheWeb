@@ -137,7 +137,6 @@ lxc exec pqc-2604 -- bash -c "ssh -V; ssh -Q kex | grep -E 'mlkem|sntrup' || tru
 ```text
 === 24.04 MANUAL ===
 OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
-  { 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
 sntrup761x25519-sha512@openssh.com
 === 26.04 MANUAL ===
 OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
