@@ -163,7 +163,7 @@ lxc exec pqc-2404 -- bash -c '
 '
 ```
 
-從 GitHub 下載兩個專案的原始碼。我固定用 tag（`liboqs` 0.12.0、`oqs-provider` 0.8.0），不拉預設分支，因為兩個專案的版本要對得上，編譯結果才可重現。這兩個專案是第三方維護，不是 Canonical 的套件：
+從 GitHub 下載兩個專案的原始碼。我固定用 tag（`liboqs` 0.12.0、`oqs-provider` 0.8.0），不拉預設分支，這樣之後重做會得到同樣的結果。這兩個專案是第三方維護，不是 Canonical 的套件：
 
 ```bash
 lxc exec pqc-2404 -- bash -c '

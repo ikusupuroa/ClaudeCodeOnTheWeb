@@ -391,7 +391,7 @@ def is_system_ca_bundle(path: Path) -> bool:
 
 
 def file_contains_x509_pem(path: Path) -> bool:
-    """安全檢查檔案是否包含 X.509 PEM 憑證標頭（絕不讀取或記錄私鑰內容）。"""
+    """檢查檔案是否包含 X.509 PEM 憑證標頭（只讀取檔案前 64 KB 做判斷，不記錄或輸出檔案內容）。"""
     try:
         with path.open("r", encoding="utf-8", errors="ignore") as handle:
             # 僅檢查前 64 KB，避免大型 bundle 或二進位檔浪費 I/O

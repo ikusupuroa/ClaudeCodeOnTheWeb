@@ -149,7 +149,7 @@ lxc exec pqc-2404 -- sha256sum /tmp/02_cbom_scan.py
 檢查碼應該是：
 
 ```text
-715a1f51d77ffc30026e1de370f4cee4ce5b2573140d3085c1b2c9b98d5c2965
+4a2027c5e227bade30e369d72cb877027a7671a44c9b2dff0215cdd700a2b5e7
 ```
 
 我讀過腳本原始碼，它做的事是：
