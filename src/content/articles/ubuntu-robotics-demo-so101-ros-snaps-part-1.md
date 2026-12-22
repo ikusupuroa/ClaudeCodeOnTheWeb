@@ -93,13 +93,13 @@ sudo snap install plotjuggler
 
 ### 6. 還有哪些疑問
 
-> **待確認**：原文只說需要「乾淨的 Ubuntu」，沒有說明示範用的是哪個 Ubuntu 版本、ROS 發行版，以及 snap 該選哪個 channel。
+> **待確認**：原文只說需要「乾淨的 Ubuntu」，沒有說明示範用的是哪個 Ubuntu 版本，以及 snap 該選哪個 channel。ROS 發行版在第 2 集有線索：元件共用 `ros-jazzy-ros-base` 內容 snap。
 
 > **待確認**：原文開頭說「Ubuntu Pro 加上 snap 生態系，可以處理長期支援、CRA 合規與遠端維運」，但這集沒有說明 CRA 合規具體要怎麼做，Ubuntu Pro 也沒有出現在操作步驟裡。
 
 > **待確認**：原文沒有說明 udev 規則的寫法，也沒有說明 so101-bringup 與 so101-teleop 的完整設定選項。
 
-> **待確認**：原文預告了下集（安全保護停止層 so101-safety、用 Landscape 管理機群），本站沒有確認下集是否已經發布。
+原文預告的下集已經發布，本站導讀：〈[加一個保護停止功能，再用 Landscape 部署到測試機群](../ubuntu-robotics-demo-so101-ros-snaps-part-2/)〉。
 
 ## 原文精華導讀
 
