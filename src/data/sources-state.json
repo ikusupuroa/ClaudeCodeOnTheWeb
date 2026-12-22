@@ -370,6 +370,13 @@
       "title": "Canonical launches the Ubuntu Certified Security Scanner Program",
       "processedDate": "2026-12-10",
       "article": "ubuntu-certified-security-scanner-program"
+    },
+    {
+      "url": "https://ubuntu.com/blog/ubuntu-for-robotics-demo-part-2-how-to-manage-robot-fleets-and-updates-on-ubuntu",
+      "status": "published",
+      "title": "Ubuntu for robotics demo part 2: how to manage robot fleets and updates on Ubuntu",
+      "processedDate": "2026-12-22",
+      "article": "ubuntu-robotics-demo-so101-ros-snaps-part-2"
     }
   ]
 }
